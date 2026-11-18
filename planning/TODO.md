@@ -41,7 +41,7 @@ Legend for "you" items: the report section named is where your text goes in the 
 - [x] (agent) If duplicate groups are not recoverable, apply the D-4 fallback and write deviation C-1. Not needed: groups were recovered with a changed method, recorded as deviation C-2 (C-1 was already taken).
 - [x] (agent) Run the notebook headlessly once; confirm it completes. Done 2026-11-07 (about 1 minute on CPU).
 - [ ] (you) Read ISLP 4.3 (logistic regression, multinomial) and 5.1 (cross-validation).
-- [ ] (you) Write the three Stage 1 self-check answers in the "Self-check" section of `reports/stage1/report.tex`.
+- [x] (you) Write the three Stage 1 self-check answers in the "Self-check" section of `reports/stage1/report.tex`.
 - [ ] (you) Look at `reports/figures/stage1/examples_grid.pdf` and write in the "Data exploration" section which letters you expect to be confused and why. Do this before Phase 1 runs.
 - [x] (you) Decide whether to show `reports/figures/stage1/dup_threshold_sweep.pdf` in the Stage 1 Data exploration section (agent wires it in if you want it). Yes (2026-11-11); added to `body.tex`.
 - [ ] (you) Write your predictions for Stage 1 questions 1, 2, 3 in the "Prediction vs. result" section of `reports/stage1/report.tex` (what accuracy range you expect, what the weight images will look like, which pairs will be confused).
@@ -54,13 +54,13 @@ Legend for "you" items: the report section named is where your text goes in the 
 - [x] (agent) Confusion matrix and top-5 confused pairs with example images; `reports/figures/stage1/confusion.pdf`, `confused_pairs.pdf`; `reports/tables/s1_confused_pairs.tex`.
 - [x] (agent) Headless run; report compiles with empty prose sections.
 - [x] (you) Name the 5 letters for the weight images, or accept the default. Default A, B, C, L, Y used.
-- [ ] (you) "Results": discuss validation and test accuracy, the choice of C, and explain the gap.
-- [ ] (you) "Weight images": interpret the 5 images.
-- [ ] (you) "Confusions": explain why the top pairs are hard for a linear classifier on raw pixels.
-- [ ] (you) "Prediction vs. result": state whether each of your three predictions was right.
-- [ ] (you) "AI-use note".
+- [x] (you) "Results": discuss validation and test accuracy, the choice of C, and explain the gap.
+- [x] (you) "Weight images": interpret the 5 images.
+- [x] (you) "Confusions": explain why the top pairs are hard for a linear classifier on raw pixels.
+- [x] (you) "Prediction vs. result": state whether each of your three predictions was right.
+- [x] (you) "AI-use note".
 - [ ] (you) Read ISLP 12.2 (PCA). Optional: Turk and Pentland 1991.
-- [ ] (you) Write the three Stage 2 self-check answers in `reports/stage2/report.tex`.
+- [x] (you) Write the three Stage 2 self-check answers in `reports/stage2/report.tex`. Done 2026-11-19.
 - [ ] (you) Write your Stage 2 predictions for questions 1, 2, 3 (what the first eigen-hand looks like, how many components you expect to need, whether PCA will help under noise).
 
 ## Phase 2 - Stage 2, PCA

@@ -2,9 +2,15 @@
 
 \subsection{Why PCA must be fitted on the training images only}
 
+in order to prevent data and image-mean leakages. if we fit PCA on test images also, the principal components that we get as a result will give us falsely optimistic results when testing the model on the test set, because the directions of the PCs will be influenced by the test images as well.
+
 \subsection{Why a linear projection cannot increase linear separability, and how it can still help}
 
+PCA only performs linear transformations and dropping components. any linear boundary drawn on the PC scores corresponds to a linear boundary in the original pixel space, so no new separation becomes possible, and dropping components can only lose some. the test accuracy could still improve because PCA helps by dropping noisy, low-variance components. PCA shrinks the number of inputs your model sees, which restricts its flexibility and lowers model variance to prevent overfitting.
+
 \subsection{What the first eigen-hand should look like}
+
+PC1 should look like a blurred average hand. It is a “how bright/how much hand is there” detector rather than a detector for any particular sign, so on its own it should be poor at telling letters apart.
 
 \section{Components}
 
