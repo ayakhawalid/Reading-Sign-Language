@@ -351,9 +351,13 @@ After the notebook has run: Results, Weight images, Confusions, Prediction vs. r
 
 ### B.2.1 Inputs
 
+See deviation C-3.
+
 Same data and split; `models/stage1_softmax.joblib` and `C*`; your Stage 2 predictions.
 
 ### B.2.2 `notebooks/stage2_pca.ipynb`
+
+See deviation C-3 (raw-pixel reference refit in this notebook; log-axis cumulative plot; MSE check).
 
 1. Imports, seed, load data and split, load Stage 1 model and `C*`.
 2. `pca = PCA(n_components=500, svd_solver="randomized", random_state=42).fit(Xtr)`; record fit time. Save `models/stage2_pca.joblib` (includes mean and components). Note: fitted on the **group train split**, not the val or test.
@@ -499,6 +503,17 @@ Future agents: read this part before Part B. Entries here override Part B.
 - Effect on results: the split is group-aware as D-4 intended, so no fallback was needed. Threshold 0.0178; 1,281 groups; median group size 21 (825 groups have exactly 21 images; 8 singletons; largest group 84 = 4 x 21). `GroupShuffleSplit` with seed 42 left one letter with fewer than 100 validation images, so seed 43 was used as B.0.3 prescribes (recorded in `split_v1.json`); 22,003 train / 5,452 val. Validation share per letter ranges from 0.10 (R) to 0.32 (P), so the group split is less balanced per letter than the random split. Leakage check: 99.9% of random-split validation images have a copy of the same photo in the training part; 0% for the group split. The PRD's "~1,700 photos x ~16 copies" estimate is superseded by ~1,280 photos x ~21 copies.
 - Decided by: agent (the student may ask for a different threshold rule; any change means rebuilding the split before Phase 1)
 - Follow-up: TODO item "If duplicate groups are not recoverable..." closed as not needed. Optional: show `dup_threshold_sweep.pdf` in the Stage 1 report next to `dup_distance_hist.pdf` if the student wants it. Student chose to show it (2026-11-11, D-16); it is a separate figure after the duplicates figure in `reports/stage1/body.tex`.
+
+### C-3: Stage 2 refits the raw-pixel reference model instead of only loading it
+- Date: 2026-11-20
+- Phase: 2
+- Part B section affected: B.2.1, B.2.2 steps 1, 6 and 11; B.2.4 last check
+- Planned: load `models/stage1_softmax.joblib` and `C*`, and take the raw-pixel fit time and validation accuracy from Stage 1 as the `k = 784 (raw)` reference row.
+- Done instead: the Stage 2 notebook refits the softmax on raw pixels at `C* = 0.1` (written as a constant, from `s1_C_sweep.tex`) and times that fit. If `models/stage1_softmax.joblib` exists, the notebook asserts that the refit gives identical validation predictions; if it does not exist, the refit is saved under that name. The refit is the raw-pixel model used for the reference row, the raw test accuracy and the noise test. Smaller additions: the cumulative explained-variance panel uses a log k axis; the notebook prints and asserts the mean validation reconstruction MSE at k = 10, 50, 150 (B.2.4 check); the k-sweep table marks the chosen k with "(chosen)"; both models in the noise test receive the same noisy copies of the test set.
+- Why: `models/` is not in git, so the Stage 1 model file is missing on any computer that did not run Stage 1. The training-time comparison is a required deliverable, and a time measured on another computer or under other load is not comparable with the PCA fit times.
+- Effect on results: none on accuracy (lbfgs on the same data and C gives the same model; the assert checks this when the file exists). The raw-pixel fit time in `s2_k_sweep.tex` and `k_sweep_time.pdf` comes from the Stage 2 run, so it can differ from the time in `s1_C_sweep.tex`.
+- Decided by: agent
+- Follow-up: none.
 
 ---
 

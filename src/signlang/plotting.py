@@ -130,3 +130,55 @@ def scatter_2d(Z, y, letters=LETTERS, ax=None, legend=True, s=4, alpha=0.6):
         ax.legend(markerscale=3, ncol=2, fontsize=7, loc="center left",
                   bbox_to_anchor=(1.01, 0.5), frameon=False)
     return fig
+
+
+def explained_variance(evr, n_bars=50, k_marks=(10, 50, 150), v_marks=(0.90, 0.95),
+                       figsize=(12, 4.5)):
+    """Left: explained variance ratio of the first `n_bars` components.
+    Right: cumulative explained variance, with vertical lines at `k_marks`
+    and horizontal lines at `v_marks`."""
+    evr = np.asarray(evr)
+    k = np.arange(1, len(evr) + 1)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=figsize)
+    ax1.bar(k[:n_bars], evr[:n_bars], color="C0")
+    ax1.set_xlabel("Component")
+    ax1.set_ylabel("Explained variance ratio")
+    ax2.plot(k, np.cumsum(evr), color="C0")
+    for m in k_marks:
+        ax2.axvline(m, color="gray", ls="--", lw=0.8)
+        ax2.annotate(f"k={m}", (m, 0.02), xycoords=("data", "axes fraction"),
+                     rotation=90, ha="right", va="bottom", fontsize=8, color="gray")
+    for v in v_marks:
+        ax2.axhline(v, color="C3", ls=":", lw=0.8)
+        ax2.annotate(f"{v:.2f}", (1.0, v), xycoords=("axes fraction", "data"),
+                     ha="right", va="bottom", fontsize=8, color="C3")
+    ax2.set_xscale("log")
+    ax2.set_xlabel("Number of components k")
+    ax2.set_ylabel("Cumulative explained variance")
+    ax2.set_ylim(0, 1.02)
+    ax2.grid(alpha=0.3)
+    fig.tight_layout()
+    return fig
+
+
+def component_images(mean, components, ncols=6, panel_size=1.6):
+    """The mean image (gray) followed by components as 28x28 images,
+    RdBu_r with symmetric limits per panel."""
+    n = 1 + len(components)
+    nrows = int(np.ceil(n / ncols))
+    fig, axes = plt.subplots(nrows, ncols, squeeze=False,
+                             figsize=(panel_size * ncols, panel_size * nrows * 1.05))
+    for ax in axes.ravel():
+        ax.set_xticks([])
+        ax.set_yticks([])
+        for s in ax.spines.values():
+            s.set_visible(False)
+    axes[0, 0].imshow(_to_img(mean), cmap="gray", vmin=0, vmax=1)
+    axes[0, 0].set_title("Mean", fontsize=9)
+    for m, v in enumerate(components, start=1):
+        ax = axes.ravel()[m]
+        lim = float(np.max(np.abs(v)))
+        ax.imshow(_to_img(v), cmap="RdBu_r", vmin=-lim, vmax=lim)
+        ax.set_title(f"PC{m}", fontsize=9)
+    fig.tight_layout()
+    return fig

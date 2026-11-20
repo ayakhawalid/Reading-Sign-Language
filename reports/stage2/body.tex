@@ -85,8 +85,14 @@ PC1 should look like a blurred average hand. It is a “how bright/how much hand
 
 \subsection{Question 1: what do the components look like?}
 
+The components will look like patterns of the biggest changes across all the images. PC1 will resemble the strongest pattern, which could be the blurred shape of an average hand, and from then on, the components will start to focus on patterns with smaller variance, so it will look like noisy speckles.
+
 \subsection{Question 2: how many components does the classifier need?}
 
+k = 50. A medium number of components assures that the model captures a sufficient number of features, while ignoring noisy patterns that don't add to the classification of images, which prevents overfitting.
+
 \subsection{Question 3: does PCA really remove noise?}
+
+Yes. We assume that after adding random noise to test images, we will notice a bigger accuracy drop in the raw accuracy classifier, because with PCA we will choose a number of components such that noise mostly does not affect an image's classification.
 
 \section{AI-use note}

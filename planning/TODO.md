@@ -23,7 +23,7 @@ Legend for "you" items: the report section named is where your text goes in the 
 - [x] (agent) `reports/preamble.tex`, `reports/stageN/report.tex` + `body.tex`, `reports/final/report.tex`
 - [x] (agent) `.gitignore`, `README.md`
 - [x] (you) Put your names in `\projectauthor` in `reports/preamble.tex` (Mohamed Shawki, Aia Khawaled).
-- [ ] (you) Read `planning/PRD.md` Section 4 and say which "Proposed" decisions you accept; the agent flips them to "Confirmed by student". D-4, D-5, D-9 confirmed 2026-11-11; D-6, D-7, D-10, D-11, D-12 still open (needed before Stages 2 and 3).
+- [ ] (you) Read `planning/PRD.md` Section 4 and say which "Proposed" decisions you accept; the agent flips them to "Confirmed by student". D-4, D-5, D-9 confirmed 2026-11-11; D-7 confirmed 2026-11-21 (Gaussian kept after checking the course PDF, which only says "random noise"); D-6, D-10, D-11, D-12 still open (needed before Stages 2 and 3).
 - [ ] (you) Read `planning/TEXTBOOK.md` Part A once, start to finish.
 - [x] (you) Decide about `docs/Dataset/` and real-time recognition: the three reference PNGs stay in `docs/Dataset/`; real-time recognition becomes Phase 5 (D-13).
 - [x] (agent) Record decisions D-13 (live demo as Phase 5), D-14 (no AI-written report prose, no exception), D-15 (planning files visible, honest AI disclosure) in `planning/PRD.md`, `AGENTS.md`, `.gitignore`, and TEXTBOOK Part C (C-1).
@@ -61,10 +61,12 @@ Legend for "you" items: the report section named is where your text goes in the 
 - [x] (you) "AI-use note".
 - [ ] (you) Read ISLP 12.2 (PCA). Optional: Turk and Pentland 1991.
 - [x] (you) Write the three Stage 2 self-check answers in `reports/stage2/report.tex`. Done 2026-11-19.
-- [ ] (you) Write your Stage 2 predictions for questions 1, 2, 3 (what the first eigen-hand looks like, how many components you expect to need, whether PCA will help under noise).
+- [x] (you) Write your Stage 2 predictions for questions 1, 2, 3 (what the first eigen-hand looks like, how many components you expect to need, whether PCA will help under noise). Done 2026-11-21.
 
 ## Phase 2 - Stage 2, PCA
 
+- [x] (agent) Stage 2 code written 2026-11-20: `src/signlang/pca.py`, `explained_variance` and `component_images` in `src/signlang/plotting.py`, `notebooks/stage2_pca.ipynb` (all 12 steps of B.2.2, no outputs). Smoke-tested only on a copy with 600/500/500 train/val/test rows, outputs kept outside the repo. The official notebook has not been run: the students run it themselves (decided 2026-11-20). See TEXTBOOK C-3.
+- [ ] (you) Run `notebooks/stage2_pca.ipynb` after the predictions are written: run up to "Proposed k", decide k, set `K_STAR` in the "Chosen k" cell (must be one of the grid values), then run the rest. Then build the report.
 - [ ] (agent) gate: Stage 2 predictions written. `notebooks/stage2_pca.ipynb` PCA fit on train split; explained variance; eigen-hands; reconstructions; figures `explained_variance.pdf`, `eigenhands.pdf`, `reconstructions.pdf`.
 - [ ] (agent) k sweep with the Stage 1 C; `reports/tables/s2_k_sweep.tex`; figures `k_sweep_acc.pdf`, `k_sweep_time.pdf`.
 - [ ] (agent) Propose k by the D-10 rule and tell you the proposal with the numbers.
