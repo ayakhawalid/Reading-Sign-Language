@@ -66,6 +66,9 @@ Legend for "you" items: the report section named is where your text goes in the 
 ## Phase 2 - Stage 2, PCA
 
 - [x] (agent) Stage 2 code written 2026-11-20: `src/signlang/pca.py`, `explained_variance` and `component_images` in `src/signlang/plotting.py`, `notebooks/stage2_pca.ipynb` (all 12 steps of B.2.2, no outputs). Smoke-tested only on a copy with 600/500/500 train/val/test rows, outputs kept outside the repo. The official notebook has not been run: the students run it themselves (decided 2026-11-20). See TEXTBOOK C-3.
+- [x] (agent) 2026-11-22: first Stage 2 attempt ran under a non-project kernel (scikit-learn 1.8.0) and saved a refit as `models/stage1_softmax.joblib`; file deleted. Original Stage 1 model is lost (no access to that computer); student chose to use a refit from this computer for Stages 2-3 and keep Stage 1 as reported. See TEXTBOOK C-4.
+- [ ] (you) 2026-11-22: add 0.4 to `SIGMAS` in the Stage 2 setup cell and rerun the noise cells (TEXTBOOK C-5, D-7 updated).
+- [ ] (you) In VS Code select the `.venv` kernel (`.venv\Scripts\python.exe`, Python 3.14) before running any notebook; restart it and run from the top.
 - [ ] (you) Run `notebooks/stage2_pca.ipynb` after the predictions are written: run up to "Proposed k", decide k, set `K_STAR` in the "Chosen k" cell (must be one of the grid values), then run the rest. Then build the report.
 - [ ] (agent) gate: Stage 2 predictions written. `notebooks/stage2_pca.ipynb` PCA fit on train split; explained variance; eigen-hands; reconstructions; figures `explained_variance.pdf`, `eigenhands.pdf`, `reconstructions.pdf`.
 - [ ] (agent) k sweep with the Stage 1 C; `reports/tables/s2_k_sweep.tex`; figures `k_sweep_acc.pdf`, `k_sweep_time.pdf`.

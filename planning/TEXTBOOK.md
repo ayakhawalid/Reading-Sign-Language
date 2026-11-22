@@ -351,6 +351,8 @@ After the notebook has run: Results, Weight images, Confusions, Prediction vs. r
 
 ### B.2.1 Inputs
 
+See deviation C-4 (Stage 1 model file lost; the raw-pixel model is a refit on the Stage 2 computer).
+
 See deviation C-3.
 
 Same data and split; `models/stage1_softmax.joblib` and `C*`; your Stage 2 predictions.
@@ -369,7 +371,7 @@ See deviation C-3 (raw-pixel reference refit in this notebook; log-axis cumulati
 8. Propose `k*`: smallest `k` in the grid whose val accuracy is within 0.5 percentage points of the best val accuracy in the grid. Print the proposal and the full table. **Stop and tell the student.** The student decides `k*` (may differ). Set `K_STAR` in the next cell to the decided value.
 9. Refit at `K_STAR`; save `models/stage2_softmax.joblib`. **Test, once:** accuracy and macro-F1 on `pca.transform(Xte)[:, :K_STAR]`. Also compute test accuracy at k = 10, 50, 150 for the required table (these are additional test evaluations of fixed, non-tuned models; the PDF's required table asks for them explicitly).
 10. Table `reports/tables/s2_k_sweep.tex`: rows raw (784), 10, 50, 150, `K_STAR` and the other grid values; columns k, EVR, Val acc, Test acc (only where evaluated, else blank), Fit time (s).
-11. Noise test: `rng = np.random.default_rng(42)`; for `sigma in [0.1, 0.2, 0.3]`: `Xte_noisy = add_gaussian_noise(Xte, sigma, rng)`; accuracy of the Stage 1 model on `Xte_noisy`; accuracy of the Stage 2 model on `pca.transform(Xte_noisy)[:, :K_STAR]`. Table `reports/tables/s2_noise.tex`: columns sigma, Raw-pixel acc, PCA-k acc, Drop (raw), Drop (PCA), with a sigma = 0 row for the clean numbers.
+11. (See deviation C-5: sigma 0.4 added.) Noise test: `rng = np.random.default_rng(42)`; for `sigma in [0.1, 0.2, 0.3]`: `Xte_noisy = add_gaussian_noise(Xte, sigma, rng)`; accuracy of the Stage 1 model on `Xte_noisy`; accuracy of the Stage 2 model on `pca.transform(Xte_noisy)[:, :K_STAR]`. Table `reports/tables/s2_noise.tex`: columns sigma, Raw-pixel acc, PCA-k acc, Drop (raw), Drop (PCA), with a sigma = 0 row for the clean numbers.
 12. Figure `noise_examples.pdf`: one test image, 2 rows x 4 columns: top row the image at sigma 0, 0.1, 0.2, 0.3; bottom row the PCA-`K_STAR` reconstruction of each, to show the smoothing. Figure `noise_acc.pdf`: accuracy vs sigma for the two models.
 
 ### B.2.3 Outputs checklist
@@ -513,6 +515,28 @@ Future agents: read this part before Part B. Entries here override Part B.
 - Why: `models/` is not in git, so the Stage 1 model file is missing on any computer that did not run Stage 1. The training-time comparison is a required deliverable, and a time measured on another computer or under other load is not comparable with the PCA fit times.
 - Effect on results: none on accuracy (lbfgs on the same data and C gives the same model; the assert checks this when the file exists). The raw-pixel fit time in `s2_k_sweep.tex` and `k_sweep_time.pdf` comes from the Stage 2 run, so it can differ from the time in `s1_C_sweep.tex`.
 - Decided by: agent
+- Follow-up: none. Correction 2026-11-22: the "none on accuracy" claim does not hold across computers; see C-4.
+
+### C-4: Stage 1 model file unavailable; Stage 2 and 3 use a refit from another computer
+- Date: 2026-11-22
+- Phase: 2
+- Part B section affected: B.2.1 (inputs: `models/stage1_softmax.joblib`); also B.3.1 for Stage 3
+- Planned: Stage 2 (and later Stage 3) use the Stage 1 model file, or, per C-3, a refit that is identical to it.
+- Done instead: Stage 1 ran on a computer the team no longer has access to, so its `models/stage1_softmax.joblib` is lost. The Stage 2 notebook's existing "no saved model" branch is used: the raw-pixel model is refit at `C* = 0.1` on this computer and saved as `models/stage1_softmax.joblib`, and that refit is the raw-pixel model for Stage 2's reference row, raw test accuracy and noise test, and for Stage 3's comparisons. Stage 1 tables, figures and prose are not rerun and stay as reported.
+- Why: lbfgs stops at a tolerance, and floating-point differences between machines and library builds change where it stops. Checked 2026-11-22: Stage 1 (other computer) 429 iterations, val acc 0.658, test acc 0.660; refit in this computer's `.venv` (scikit-learn 1.9.1) 393 iterations, val acc 0.659, test acc 0.659. A first refit was accidentally made with a non-project kernel (scikit-learn 1.8.0, 433 iterations); that file was deleted and must not be used.
+- Effect on results: the raw-pixel numbers in Stage 2 (and Stage 3) can differ from the Stage 1 tables by about 0.1 percentage points (a handful of test images). Fit times also differ because they are measured on another machine. Conclusions are unaffected at that scale, but the reports should not mix the Stage 1 numbers and the refit numbers in one comparison without saying so.
+- Decided by: student (2026-11-22: refit in Stage 2 only; Stage 1 not rerun)
+- Follow-up: run notebooks only with the project `.venv` kernel (added to TODO). The student may mention the difference in the Stage 2 report.
+
+### C-5: Noise test extended to sigma = 0.4
+- Date: 2026-11-22
+- Phase: 2
+- Part B section affected: B.2.2 steps 11 and 12
+- Planned: noise levels sigma in {0.1, 0.2, 0.3} (D-7); `noise_examples.pdf` with 2 x 4 panels.
+- Done instead: `SIGMAS = [0.1, 0.2, 0.3, 0.4]`. The table `s2_noise.tex` gets a sigma = 0.4 row, `noise_acc.pdf` a fourth point, `noise_examples.pdf` becomes 2 x 5 panels.
+- Why: student's choice, to see the trend beyond 0.3. Added after the 0.1-0.3 results had been seen; it is exploration of the trend, not a choice made from the test set (both models were already fixed).
+- Effect on results: none on the existing rows. The 0.4 noise is drawn after the other three levels from the same `default_rng(42)`, so the 0.1, 0.2 and 0.3 numbers are unchanged.
+- Decided by: student
 - Follow-up: none.
 
 ---
