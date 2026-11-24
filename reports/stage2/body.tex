@@ -2,11 +2,11 @@
 
 \subsection{Why PCA must be fitted on the training images only}
 
-in order to prevent data and image-mean leakages. if we fit PCA on test images also, the principal components that we get as a result will give us falsely optimistic results when testing the model on the test set, because the directions of the PCs will be influenced by the test images as well.
+In order to prevent data and image-mean leakages. If we fit PCA on test images also, the principal components that we get as a result will give us falsely optimistic results when testing the model on the test set, because the directions of the PCs will be influenced by the test images as well.
 
 \subsection{Why a linear projection cannot increase linear separability, and how it can still help}
 
-PCA only performs linear transformations and dropping components. any linear boundary drawn on the PC scores corresponds to a linear boundary in the original pixel space, so no new separation becomes possible, and dropping components can only lose some. the test accuracy could still improve because PCA helps by dropping noisy, low-variance components. PCA shrinks the number of inputs your model sees, which restricts its flexibility and lowers model variance to prevent overfitting.
+PCA only performs linear transformations and dropping components. Any linear boundary drawn on the PC scores corresponds to a linear boundary in the original pixel space, so no new separation becomes possible, and dropping components can only lose some. The test accuracy could still improve because PCA helps by dropping noisy, low-variance components. PCA shrinks the number of inputs your model sees, which restricts its flexibility and lowers model variance to prevent overfitting.
 
 \subsection{What the first eigen-hand should look like}
 
@@ -21,12 +21,16 @@ PC1 should look like a blurred average hand. It is a “how bright/how much hand
   \label{fig:s2-evr}
 \end{figure}
 
+The explained variance plot shows two graphs. The first graph shows each PCA component and its explained variance ratio, EVR, which is each component's share of the variance, for the first 50 components. The second graph shows the cumulative explained variance as a function of k, the number of components, up to k = 500. The variance adds up quickly: by hitting k = 57 we cover 90\% of the variance, and by hitting k = 110 we cover 95\% of the variance. That's only 57 components out of 784 pixels (about 7\%) for 90\% of the variance, and PC1 alone covers 31\%.
+
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{stage2/eigenhands.pdf}
   \caption{Mean training image and the first ten principal components displayed as $28\times28$ images.}
   \label{fig:s2-eigenhands}
 \end{figure}
+
+The eigen-hands figure starts with the mean image, which is a gray, blurred average hand and not a component, followed by the first 10 principal components. Each component is a direction in pixel space, shown with red for positive values, blue for negative values, and white for near zero values. The colours in each panel are scaled separately, so the same shade in two different panels doesn't mean the same size. The sign of a component is also arbitrary, red and blue could swap and it would mean the same thing, so what matters is which regions have opposite signs. PC1 shows an image of red values only, ranging from small to big values, light to dark red. Since every value in PC1 has the same sign, moving along PC1 makes every pixel brighter or darker together, so PC1 captures the change of brightness in the images, and it covers 31\% of the variance. PC2 to PC10 show blue and red regions, with white borders around them that separate the blue from the red. PC2 to PC10 start to capture the content of the images. PC2 and PC3 split the image into mostly 2 regions: one big blue region and one big red region, they show a clear tilted hand, PC2 shows it in blue, and PC3 shows it in red and they show the side of the background in the opposite color. For example, PC3 puts the left edge which is mostly background in blue, against the middle of the image where the hand is. PC4 to PC10 get narrower, with smaller red and blue regions next to each other that sit on the fingers and the edges of the hand.
 
 \begin{figure}[H]
   \centering
@@ -35,7 +39,10 @@ PC1 should look like a blurred average hand. It is a “how bright/how much hand
   \label{fig:s2-reconstructions}
 \end{figure}
 
+We reconstructed the images of the letters A, F, R, and Y, and plotted the original image next to the reconstructions from k = 10, 50, and 150 components, with the MSE for each to compare between them. We noticed that the reconstruction gets more defined and precise as we increase k. At k = 10 we get a blurred letter, at k = 50 it's more defined, and at k = 150 we get the best reconstruction with the least MSE between 10, 50, and 150 for all 4 images. At k = 10 we keep PC1's overall brightness and the brightness of bigger regions in the hand, and at k = 50 and 150 we add the brightness for smaller regions, which makes the hand more defined and adds more borders and edges. Y has a much higher error than the other letters at every k (0.023 at k = 10, against 0.004 to 0.012 for the others), probably because its thumb and little finger stick out far from the palm, which is far from the average hand, so it needs more components to rebuild those thin parts. The mean validation reconstruction error keeps decreasing as k grows (0.0103 at k = 10, 0.0042 at k = 50 and 0.0016 at k = 150), but as we saw in Section~\ref{sec:s2-k}, the validation accuracy stops improving after k = 150, so a better reconstruction doesn't always mean a better classification.
+
 \section{Number of components}
+\label{sec:s2-k}
 
 \begin{table}[H]
   \centering
@@ -57,6 +64,10 @@ PC1 should look like a blurred average hand. It is a “how bright/how much hand
   \caption{Validation accuracy and training time of the softmax classifier as a function of the number of components $k$. Dashed line: raw pixels.}
   \label{fig:s2-k-sweep}
 \end{figure}
+
+We chose k = 150 based on validation accuracy. The rule was to take the smallest k whose validation accuracy is within 0.5 percentage points of the best k in the sweep. The best validation accuracy was 0.657 (k = 150 and k = 200 tied), and k = 100 only got 0.648, so k = 150 is the smallest k that passes. On top of that, k = 150 preserves a lot of the explained-variance, where EVR(150) = 0.968, which is significantly higher than k = 50, where EVR(50) = 0.888, all this while only taking around 2.11s to train the model. As the explained variance grew, the accuracy also grew at first: for k = 10, the validation accuracy was around 0.35, for k = 50 it was 0.636, and for k = 150 it was 0.657, and that's around the point where the validation accuracy stops growing. After that the two separate, from k = 150 to k = 500 the EVR keeps rising from 0.968 to 0.999, but the validation accuracy stays flat (0.657 to 0.655). That's because the components after 150 have very small variance and mostly hold fine details and noise that don't help tell the letters apart, so the classifier doesn't gain anything from them.
+
+When it comes to comparing PCA with soft-max on raw pixels, we can see that PCA consistently performs worse, however it's only by a difference of 0.001 at best on the validation set (0.657 against 0.658). On the test set the gap is a bit bigger, k = 150 gets 0.649 and raw pixels get 0.660, so about 1 point. The raw-pixel numbers come from refitting the Stage 1 model (same C = 0.1) in the Stage 2 notebook, so both training times were measured on the same computer. Considering the fact that PCA trained the model over 17 times faster at k = 150 (2.11s against 37.58s), we can say that PCA can be a better choice. This compares only the time it takes to train the classifier. If we also count fitting the PCA (8.5s for 500 components) and projecting the images (0.2s), the total is about 11s against 37.6s, which is still around 3.5 times faster. The reason that the training time with PCA is much lower comes down to 2 main reasons: 1. The main reason is that PCA subtracts the mean from the images as its first step. We can see this in the number of iterations: the raw pixel model needed 429 iterations to converge, while the PCA models needed only 54 to 68, even at k = 500 where almost nothing is thrown away. All the pixel values are positive, so every raw image shares a big common part (the average image). Because of that, moving the weights in that common direction changes every score at once, while other directions change them very little, so the optimizer zig-zags through a long narrow valley and needs many small steps. After subtracting the mean the features are centred around 0, that shared part is gone, and the optimizer can head much more directly to the minimum. 2. PCA provides us with fewer features to train the model on, and that causes each iteration during training to be faster (around 0.034s per iteration at k = 150 against 0.088s for raw pixels).
 
 \section{Noise}
 
@@ -81,18 +92,28 @@ PC1 should look like a blurred average hand. It is a “how bright/how much hand
   \label{fig:s2-noise}
 \end{figure}
 
+As $\sigma$ grows, both models perform weaker on the test set. Raw pixels accuracy drops from 0.660 to 0.361 at $\sigma = 0.4$, and PCA 150 accuracy drops from 0.649 to 0.372 at $\sigma = 0.4$. The raw pixels model drops more than PCA 150 at every noise level, by 0.010 to 0.022. Dropping less isn't the same as being more accurate though, because PCA starts lower on the clean test images (0.649 against 0.660). At $\sigma = 0.1$ the two are equal (0.622 against 0.623), and PCA is only more accurate from $\sigma = 0.2$ (0.547 against 0.542). The $\sigma = 0.4$ level was added after we saw the results for the first three levels (deviation C-5). PCA can help remove noise because by choosing fewer features to represent an image, we throw away most of the noise. This isn't about overfitting, since the noise is only added to the test images and the models never trained on it. Gaussian noise is spread evenly over all 784 directions, while the hand images are concentrated in the first few components. When we project a noisy image onto the first 150 components, we keep about 97\% of the image's variance, but only about 150 out of 784 parts (around 19\%) of the noise, because the noise in the 634 directions we dropped is removed. The 150 components we kept still carry their share of the noise, which is why PCA still loses accuracy, just a bit less than raw pixels. The bottom row of the noise examples figure shows this directly: the PCA-150 reconstructions of the noisy images are much cleaner than the noisy images above them. We should note that k = 150 was chosen on clean validation accuracy and not to handle noise, so PCA's resistance to noise is a side effect and not something we designed in.
+
 \section{Prediction vs.\ result}
 
 \subsection{Question 1: what do the components look like?}
 
-The components will look like patterns of the biggest changes across all the images. PC1 will resemble the strongest pattern, which could be the blurred shape of an average hand, and from then on, the components will start to focus on patterns with smaller variance, so it will look like noisy speckles.
+\textbf{Prediction.} The components will look like patterns of the biggest changes across all the images. PC1 will resemble the strongest pattern, which could be the blurred shape of an average hand, and from then on, the components will start to focus on patterns with smaller variance, so it will look like noisy speckles.
+
+\textbf{Result.} Our prediction was only partly right. The blurred average hand is actually the mean image, not PC1. PC1 is an almost even colour over the whole image with a slight gradient, so it mostly captures how bright the whole image is (the lighting). PC2 to PC5 are large smooth blobs that look like rough outlines of the hand, and PC6 to PC10 get finer, with stripe patterns that look like fingers and edges. None of the first 10 components look like noisy speckles, they are all smooth. The part we got right is that the components go from big, broad patterns to smaller details as k grows.
 
 \subsection{Question 2: how many components does the classifier need?}
 
-k = 50. A medium number of components assures that the model captures a sufficient number of features, while ignoring noisy patterns that don't add to the classification of images, which prevents overfitting.
+\textbf{Prediction.} k = 50. A medium number of components assures that the model captures a sufficient number of features, while ignoring noisy patterns that don't add to the classification of images, which prevents overfitting.
+
+\textbf{Result.} Our prediction of k = 50 was wrong. k = 50 is a good number of components, however k = 150 is better and that is how much the classifier needs, because it produces higher validation accuracy (0.657 against 0.636), and its training time is low and comparable to k = 50's training time (2.11s against 1.43s). One thing worth noting is that on the test set k = 50 actually scored slightly higher (0.655 against 0.649), but we chose k using the validation set only, so we kept k = 150.
 
 \subsection{Question 3: does PCA really remove noise?}
 
-Yes. We assume that after adding random noise to test images, we will notice a bigger accuracy drop in the raw accuracy classifier, because with PCA we will choose a number of components such that noise mostly does not affect an image's classification.
+\textbf{Prediction.} Yes. We assume that after adding random noise to test images, we will notice a bigger accuracy drop in the raw accuracy classifier, because with PCA we will choose a number of components such that noise mostly does not affect an image's classification.
+
+\textbf{Result.} It does remove noise partly, just as we predicted, but the difference between the two classifiers is smaller than we expected. The raw pixel classifier doesn't remove noise at all, it gets the noisy pixels as they are, while PCA keeps only the first 150 components, so a lot of the noise is thrown away (see the rebuilt row in the noise examples figure). At $\sigma = 0.1$ the two models are basically equal (0.623 against 0.622). As the noise grows PCA loses a bit less accuracy each time, the drops were 3.7 against 2.7 points at $\sigma = 0.1$, 11.8 against 10.1 at $\sigma = 0.2$, 21.0 against 18.9 at $\sigma = 0.3$ and 29.9 against 27.6 at $\sigma = 0.4$ (raw against PCA). So PCA is more robust to noise, but only by 1 to 2 points.
 
 \section{AI-use note}
+
+The AI wrote the Stage 2 code: the PCA, reconstruction and noise functions in \texttt{src/}, the Stage 2 notebook (\texttt{stage2\_pca.ipynb}), and the code that makes the figures and tables. It also wrote \texttt{setup.bat} (including the LaTeX install), set up the LaTeX report structure including the figure and table captions, gave the metric formulas, explained concepts, gave hints, and checked our drafts for errors. We wrote all the answers, predictions and analysis ourselves, including the self-check questions and the report, and we ran the notebook ourselves.

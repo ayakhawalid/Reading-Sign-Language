@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import matplotlib.ticker as mticker
 import numpy as np
 
 from .data import LETTERS
@@ -98,8 +99,10 @@ def confusion_heatmap(cm, letters=LETTERS, normalize=False, ax=None, title=None)
     return fig
 
 
-def curve(x, ys, labels, xlabel="", ylabel="", logx=False, ax=None, marker="o"):
-    """One line per entry of `ys`, all against `x`."""
+def curve(x, ys, labels, xlabel="", ylabel="", logx=False, ax=None, marker="o",
+          xticks=None):
+    """One line per entry of `ys`, all against `x`. `xticks` labels those x values
+    as plain numbers (useful on a log axis, which otherwise labels only 10, 100, ...)."""
     if ax is None:
         fig, ax = plt.subplots()
     else:
@@ -108,6 +111,10 @@ def curve(x, ys, labels, xlabel="", ylabel="", logx=False, ax=None, marker="o"):
         ax.plot(x, y, marker=marker, label=lab)
     if logx:
         ax.set_xscale("log")
+    if xticks is not None:
+        ax.set_xticks(list(xticks))
+        ax.xaxis.set_major_formatter(mticker.ScalarFormatter())
+        ax.xaxis.set_minor_formatter(mticker.NullFormatter())
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
     ax.grid(alpha=0.3)

@@ -67,21 +67,23 @@ Legend for "you" items: the report section named is where your text goes in the 
 
 - [x] (agent) Stage 2 code written 2026-11-20: `src/signlang/pca.py`, `explained_variance` and `component_images` in `src/signlang/plotting.py`, `notebooks/stage2_pca.ipynb` (all 12 steps of B.2.2, no outputs). Smoke-tested only on a copy with 600/500/500 train/val/test rows, outputs kept outside the repo. The official notebook has not been run: the students run it themselves (decided 2026-11-20). See TEXTBOOK C-3.
 - [x] (agent) 2026-11-22: first Stage 2 attempt ran under a non-project kernel (scikit-learn 1.8.0) and saved a refit as `models/stage1_softmax.joblib`; file deleted. Original Stage 1 model is lost (no access to that computer); student chose to use a refit from this computer for Stages 2-3 and keep Stage 1 as reported. See TEXTBOOK C-4.
-- [ ] (you) 2026-11-22: add 0.4 to `SIGMAS` in the Stage 2 setup cell and rerun the noise cells (TEXTBOOK C-5, D-7 updated).
-- [ ] (you) In VS Code select the `.venv` kernel (`.venv\Scripts\python.exe`, Python 3.14) before running any notebook; restart it and run from the top.
-- [ ] (you) Run `notebooks/stage2_pca.ipynb` after the predictions are written: run up to "Proposed k", decide k, set `K_STAR` in the "Chosen k" cell (must be one of the grid values), then run the rest. Then build the report.
-- [ ] (agent) gate: Stage 2 predictions written. `notebooks/stage2_pca.ipynb` PCA fit on train split; explained variance; eigen-hands; reconstructions; figures `explained_variance.pdf`, `eigenhands.pdf`, `reconstructions.pdf`.
-- [ ] (agent) k sweep with the Stage 1 C; `reports/tables/s2_k_sweep.tex`; figures `k_sweep_acc.pdf`, `k_sweep_time.pdf`.
-- [ ] (agent) Propose k by the D-10 rule and tell you the proposal with the numbers.
-- [ ] (you) Decide k (accept or override) and tell the agent.
-- [ ] (agent) Refit at chosen k; single test evaluation; save `models/stage2_pca.joblib`, `models/stage2_softmax.joblib`.
-- [ ] (agent) Noise test at sigma 0.1, 0.2, 0.3 for raw-pixel and PCA-k models; `reports/tables/s2_noise.tex`; figures `noise_examples.pdf`, `noise_acc.pdf`.
-- [ ] (agent) Headless run; report compiles.
-- [ ] (you) "Components": interpret explained variance, eigen-hands, reconstructions.
-- [ ] (you) "Number of components": justify k, compare with Stage 1 on accuracy and time.
-- [ ] (you) "Noise": explain the results.
-- [ ] (you) "Prediction vs. result".
-- [ ] (you) "AI-use note".
+- [x] (you) 2026-11-22: add 0.4 to `SIGMAS` in the Stage 2 setup cell and rerun the noise cells (TEXTBOOK C-5, D-7 updated).
+- [x] (you) In VS Code select the `.venv` kernel (`.venv\Scripts\python.exe`, Python 3.14) before running any notebook; restart it and run from the top. (2026-11-24: final run done headlessly from the terminal with the `.venv` instead.)
+- [x] (you) Run `notebooks/stage2_pca.ipynb` after the predictions are written: run up to "Proposed k", decide k, set `K_STAR` in the "Chosen k" cell (must be one of the grid values), then run the rest. Then build the report. k = 150 (the D-10 proposal).
+- [x] (agent) gate: Stage 2 predictions written. `notebooks/stage2_pca.ipynb` PCA fit on train split; explained variance; eigen-hands; reconstructions; figures `explained_variance.pdf`, `eigenhands.pdf`, `reconstructions.pdf`.
+- [x] (agent) k sweep with the Stage 1 C; `reports/tables/s2_k_sweep.tex`; figures `k_sweep_acc.pdf`, `k_sweep_time.pdf`.
+- [x] (agent) Propose k by the D-10 rule and tell you the proposal with the numbers. Proposed 150.
+- [x] (you) Decide k (accept or override) and tell the agent. Accepted 150.
+- [x] (agent) Refit at chosen k; single test evaluation; save `models/stage2_pca.joblib`, `models/stage2_softmax.joblib`.
+- [x] (agent) Noise test at sigma 0.1, 0.2, 0.3, 0.4 for raw-pixel and PCA-k models; `reports/tables/s2_noise.tex`; figures `noise_examples.pdf`, `noise_acc.pdf`.
+- [x] (agent) Headless run; report compiles. 2026-11-24: full headless rerun on Aia's computer, which still holds the original Stage 1 model; the refit matched it exactly (429 iterations, validation agreement 1.0), so the Stage 2 raw-pixel row now equals Stage 1 (val 0.658, test 0.660). See TEXTBOOK C-4 correction.
+
+
+- [x] (you) "Components": interpret explained variance, eigen-hands, reconstructions.
+- [x] (you) "Number of components": justify k, compare with Stage 1 on accuracy and time.
+- [x] (you) "Noise": explain the results.
+- [x] (you) "Prediction vs. result".
+- [x] (you) "AI-use note".
 - [ ] (you) Read ISLP 10.3, 10.7, 10.9 (CNN parts).
 - [ ] (you) Write the three Stage 3 self-check answers in `reports/stage3/report.tex`. Self-check 1 is a calculation; do it by hand first, the notebook will print the parameter counts later so you can check.
 - [ ] (you) Write your Stage 3 predictions for questions 1, 2, 3 (CNN test accuracy vs Stages 1-2, whether the 2D feature plot will be more separated, how accuracy will fall with shift for each model).

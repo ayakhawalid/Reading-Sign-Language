@@ -527,6 +527,7 @@ Future agents: read this part before Part B. Entries here override Part B.
 - Effect on results: the raw-pixel numbers in Stage 2 (and Stage 3) can differ from the Stage 1 tables by about 0.1 percentage points (a handful of test images). Fit times also differ because they are measured on another machine. Conclusions are unaffected at that scale, but the reports should not mix the Stage 1 numbers and the refit numbers in one comparison without saying so.
 - Decided by: student (2026-11-22: refit in Stage 2 only; Stage 1 not rerun)
 - Follow-up: run notebooks only with the project `.venv` kernel (added to TODO). The student may mention the difference in the Stage 2 report.
+- Correction 2026-11-24: the original Stage 1 model was not lost. `models/stage1_softmax.joblib` on Aia's computer (dated 2026-11-12, 429 iterations) is the Stage 1 model. Stage 2 was rerun headlessly on that computer; its refit at C = 0.1 took 429 iterations and agreed with the saved model on every validation prediction (the notebook's assert passed). The Stage 2 raw-pixel row and noise-test raw column now use the Stage 1 model itself (val 0.658, test 0.660), so Stage 1 and Stage 2 numbers can be compared directly and the difference described above no longer applies. Fit times in `s2_k_sweep.tex` come from this run and differ from the Stage 1 table (machine load). The PCA rows changed by at most 0.001.
 
 ### C-5: Noise test extended to sigma = 0.4
 - Date: 2026-11-22
