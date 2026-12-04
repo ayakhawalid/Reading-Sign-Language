@@ -2,9 +2,15 @@
 
 \subsection{Parameters of a convolutional layer versus a fully connected layer}
 
+A convolutional layer with 16 filters of size 3 $\times$ 3 on a grayscale image has 16 $\times$ 3 $\times$ 3 + 16 = 160 parameters. A fully connected layer from 784 pixels to 16 units has 784 $\times$ 16 + 16 = 12,560 parameters, which is more than 78 times as many parameters as the convolutional layer. Each kernel uses the same 3 $\times$ 3 values at every position in the image: the kernel slides over the image, each weight is multiplied by the pixel under it in the 3 $\times$ 3 window, the products are added up, and then the bias is added. This weight sharing gives us very few parameters compared to a fully connected layer.
+
 \subsection{Why convolution and pooling are less sensitive to a small shift}
 
+Convolution and pooling are less sensitive to a small shift than a classifier on raw pixels because of 2 properties. 1. Equivariance: the same filter (kernel) is applied everywhere on the input image, so shifting the input by 2 pixels shifts the feature map by 2 pixels. The response doesn't get weaker or different, it just appears 2 pixels further over. A classifier on raw pixels, on the other hand, is more sensitive to a 2-pixel shift, because its formula applies the same position-based weights to the shifted pixels, which changes the result. In a CNN the pattern is still detected after the shift, and pooling then helps forget its exact position, so the values passed to the softmax for a shifted image stay the same if the response stays inside the same pooling block. 2. Invariance: if a strong response moves by 1 pixel but stays inside the same 2 $\times$ 2 pooling block, the max of that block doesn't change, so the pooled output is identical. So small shifts change the values we give to the softmax classifier much less than shifting changes the raw pixels.
+
 \subsection{Recognising overfitting from the training and validation curves}
+
+The training loss keeps going down while the validation loss stops going down and turns up. The network is memorizing the training images: it updates its weights so that they capture details that don't carry over to new validation images. A growing gap between the training and validation curves is our warning sign of overfitting.
 
 \section{Training}
 
@@ -81,9 +87,15 @@
 
 \subsection{Question 1: do learned features do better?}
 
+\textbf{Prediction.} We predict that the CNN's test accuracy will beat both earlier stages, roughly by 0.1 to 0.2, since it is less sensitive to small shifts in the images, and because the CNN learns its own nonlinear features from the labels, and we expect a nonlinear classifier to beat a linear classifier. It won't be perfect, because if a shift is bigger than the pooling window, we will still get wrong classifications. The CNN should degrade more slowly than raw pixels, but not perfectly. We don't expect a test accuracy of 0.9 to 1.
+
 \subsection{Question 2: what did it learn?}
 
+\textbf{Prediction.} We expect the CNN's feature plot to show clearer clumps, because we predict that the CNN is less sensitive to small shifts and finds kernel weights that separate the letters better.
+
 \subsection{Question 3: are learned features more robust?}
+
+\textbf{Prediction.} We predict that the learned features are more robust to shifts. When the test images are shifted by 1 pixel, the CNN's accuracy won't fall, while the PCA and raw-pixel accuracies will fall, because in the best case a 1-pixel shift doesn't affect the 2 $\times$ 2 pooling window. When the test images are shifted by 2 or 3 pixels, we expect the test accuracy of all 3 classifiers to fall. We expect the raw-pixel classifier to come last (third of the 3 classifiers) at all 3 shifts, and we expect the CNN to degrade but still beat the other 2 classifiers.
 
 \section{AI-use note}
 

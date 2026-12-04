@@ -59,6 +59,7 @@ The project is about features: the classifier (softmax / multinomial logistic re
 | D-14 | Agents never write report prose, with no exception, even if asked. | Confirmed by student (2026-11-04) | The PDF requires analysis, interpretation and written answers to be our own. |
 | D-15 | `planning/` and `AGENTS.md` stay committed and visible. Each AI-use note states honestly what AI did, including the planning help. | Confirmed by student (2026-11-04) | The PDF asks for honest AI-use disclosure; nothing about AI use is hidden. |
 | D-16 | `dup_threshold_sweep.pdf` is shown in the Stage 1 Data exploration section. Weight images stay at 5 letters, as the PDF asks for 4-5. | Confirmed by student (2026-11-11) | The sweep figure shows how the duplicate threshold was chosen (TEXTBOOK C-2). |
+| D-17 | Phase 5 demo design (extends D-13): one window with four panels: webcam with the fixed square; the 28x28 image the CNN receives; top-3 letters with probability bars; the 16 conv1 feature maps updating live. A key saves a snapshot (frame crop and 28x28 image). Only OpenCV is added; no pretrained model. A MediaPipe hand skeleton is an optional later add-on, only for drawing and cropping, only with mentor approval and only if it installs; the Stage 3 CNN always does the classification. | Confirmed by student (2026-12-04) | Shows the project's own model at work instead of a third-party model; the 28x28 preview and top-3 make failures explainable; the feature maps tie to the Stage 3 learned-feature-space section. No extra approval or install risk beyond D-13. Also meant as a portfolio piece (video/GIF in the README). |
 
 Status values: Proposed (agent default, student may change before the phase runs), Confirmed by student, Superseded (see `planning/TEXTBOOK.md` Part C).
 
@@ -235,12 +236,18 @@ Open questions for the mentors (ask in a weekly update):
 1. May we use a hand detector (for example MediaPipe Hands) only to find and crop the hand, or should we stick to a fixed on-screen square?
 2. May we fine-tune the Stage 3 CNN on our own photos for the demo only, given that the graded stages forbid training on anything but the Kaggle training split?
 
-Agent tasks:
-- `demo/live_camera.py`: open the webcam with OpenCV; draw a fixed square region; crop it, convert to grayscale, resize to 28x28 with area interpolation, scale by 1/255; run the Stage 3 CNN on CPU; overlay the top letter and its probability; smooth predictions over the last few frames; quit on a key press.
+Question 1 only matters for the optional MediaPipe add-on in D-17; the main demo uses the fixed square and needs no hand detector.
+
+Agent tasks (design in D-17):
+- `demo/live_camera.py`: open the webcam with OpenCV; draw a fixed square region; crop it, convert to grayscale, resize to 28x28 with area interpolation, scale by 1/255; run the Stage 3 CNN on CPU; smooth probabilities over the last few frames; quit on a key press.
+- Panels in one window: (1) webcam with the square; (2) the 28x28 image the CNN receives, enlarged; (3) top-3 letters with probability bars; (4) the 16 conv1 feature maps (after ReLU) for the current frame, in a 2 x 8 grid.
+- Snapshot key: saves the square crop and its 28x28 version to `data/own_hands/` style files, usable for the Stage 3 bonus and for slides.
 - Share the preprocessing with `tools/prepare_own_hands.py` (Stage 3 bonus) so photos and live frames go through identical steps.
 - Add `opencv-python` to `requirements.txt` and note it in `TODO.md`.
+- Optional, only after mentor approval of question 1 and only if it installs on the project Python (else a separate demo venv): MediaPipe Hands skeleton overlay and hand-box cropping. Classification stays with the Stage 3 CNN.
+- README: a short section with a GIF or video of the demo and its limitations.
 
-Student tasks: test the demo in different lighting and backgrounds and note which letters fail and why; record a short backup video in case the live demo fails during the presentation; optionally describe the demo and its honest limitations in the final report.
+Student tasks: go through `demo/live_camera.py` together until you can explain every step (the oral defense and interviews will ask); test the demo in different lighting and backgrounds (plain wall, light from the front, hand filling the square) and note which letters fail and why; record a short backup video in case the live demo fails during the presentation; optionally describe the demo and its honest limitations in the final report.
 
 Exit: the demo runs on the presentation laptop; backup video recorded.
 

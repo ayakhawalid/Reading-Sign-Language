@@ -90,13 +90,13 @@ Legend for "you" items: the report section named is where your text goes in the 
 
 ## Phase 3 - Stage 3, CNN
 
-- [ ] (agent) gate: Stage 3 predictions written; `torch` importable. `src/signlang/cnn.py`.
-- [ ] (agent) `notebooks/stage3_cnn.ipynb` training with early stopping; `reports/figures/stage3/curves.pdf`; `reports/tables/s3_training.tex`; parameter counts printed; save `models/stage3_cnn.pt`.
-- [ ] (agent) Single test evaluation; three-model comparison `reports/tables/s3_comparison.tex`.
-- [ ] (agent) Feature-space plots `feature_space_raw.pdf`, `feature_space_cnn.pdf`; `reports/tables/s3_silhouette.tex`.
-- [ ] (agent) Shift test; `reports/tables/s3_shift.tex`, `s3_shift_directions.tex`; figures `shift_examples.pdf`, `shift_acc.pdf`.
+- [x] (agent) gate: Stage 3 predictions written; `torch` importable. `src/signlang/cnn.py`. 2026-12-04: `cnn.py` and `notebooks/stage3_cnn.ipynb` written; smoke test (500 rows, 2 epochs, outputs outside the repo) ran end to end; self-check answers and predictions written by the student before the full run.
+- [x] (agent) `notebooks/stage3_cnn.ipynb` training with early stopping; `reports/figures/stage3/curves.pdf`; `reports/tables/s3_training.tex`; parameter counts printed; save `models/stage3_cnn.pt`.
+- [x] (agent) Single test evaluation; three-model comparison `reports/tables/s3_comparison.tex`.
+- [x] (agent) Feature-space plots `feature_space_raw.pdf`, `feature_space_cnn.pdf`; `reports/tables/s3_silhouette.tex`.
+- [x] (agent) Shift test; `reports/tables/s3_shift.tex`, `s3_shift_directions.tex`; figures `shift_examples.pdf`, `shift_acc.pdf`.
 - [ ] (agent) Optional bonus: `tools/prepare_own_hands.py`; notebook cell that runs only if `data/own_hands/` is non-empty; `own_hands.pdf`.
-- [ ] (agent) Headless run; report compiles.
+- [x] (agent) Headless run; report compiles. 2026-12-04: full run by the student (nbconvert, project `.venv`): early stopping after 9 epochs, best epoch 4; parameter counts 160 / 4,640 / 37,656 = 42,456 match; shift-0 column equals `s3_comparison.tex`; raw and PCA test accuracies equal the Stage 2 tables (0.660, 0.649); `report.pdf` builds without warnings.
 - [ ] (you) Optional bonus: photograph your hand signing several letters against a plain background, crop to the hand, put the files in `data/own_hands/` named like `A_1.jpg`, `B_1.jpg`.
 - [ ] (you) "Training": epochs, how overfitting was avoided.
 - [ ] (you) "Comparison": discuss the three test accuracies.
@@ -118,10 +118,16 @@ Legend for "you" items: the report section named is where your text goes in the 
 
 ## Phase 5 - Extension: live camera demo (D-13)
 
-- [ ] (you) Ask Sharon in a weekly update: may we use a hand detector only for cropping? May we fine-tune the CNN on our own photos for the demo only? Record the answers in `planning/PRD.md` Phase 5.
+Order: after Stages 1-3 and the final report are done (target Saturday). Design in PRD D-17.
+
+- [ ] (you) Ask Sharon in a weekly update: may we use a hand detector (MediaPipe) only for drawing the hand skeleton and cropping, with the CNN still classifying? May we fine-tune the CNN on our own photos for the demo only? Record the answers in `planning/PRD.md` Phase 5.
 - [ ] (agent) gate: Phase 3 done and Stage 3 bonus run. `demo/live_camera.py` with the preprocessing shared with `tools/prepare_own_hands.py`; add `opencv-python` to `requirements.txt` and log it below.
-- [ ] (you) Test in different lighting and backgrounds; note which letters fail and why.
-- [ ] (you) Record a short backup video of the demo working.
+- [ ] (agent) Demo panels (D-17): webcam with fixed square; 28x28 "what the CNN sees"; top-3 letters with probability bars; 16 live conv1 feature maps; snapshot key.
+- [ ] (agent) Optional, only if Sharon approves and it installs: MediaPipe hand skeleton overlay and hand-box cropping.
+- [ ] (agent) README section with a demo GIF or video and its limitations.
+- [ ] (you) Go through `demo/live_camera.py` together until you can explain every step.
+- [ ] (you) Test in different lighting and backgrounds (plain wall, light from the front, hand filling the square); note which letters fail and why.
+- [ ] (you) Record a short backup video of the demo working (also for the README / LinkedIn).
 
 ## Reruns and changes log
 

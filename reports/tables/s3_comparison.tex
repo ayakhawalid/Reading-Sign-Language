@@ -1,0 +1,9 @@
+\begin{tabular}{llrrrr}
+\toprule
+Model & Features & Number of features & Test acc & Macro-F1 & Training time (s) \\
+\midrule
+Softmax & Raw pixels & 784 & 0.660 & 0.645 & 37.58 \\
+Softmax & PCA (k = 150) & 150 & 0.649 & 0.630 & 2.11 \\
+CNN & Learned (conv layers) & 1568 & 0.846 & 0.830 & 86.37 \\
+\bottomrule
+\end{tabular}
