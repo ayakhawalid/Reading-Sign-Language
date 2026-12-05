@@ -433,7 +433,7 @@ class SmallCNN(nn.Module):
 
 ### B.3.4 Outputs checklist
 
-Figures: `curves.pdf`, `feature_space_raw.pdf`, `feature_space_cnn.pdf`, `shift_examples.pdf`, `shift_acc.pdf`, optionally `own_hands.pdf`. Tables: `s3_training.tex`, `s3_comparison.tex`, `s3_silhouette.tex`, `s3_shift.tex`, `s3_shift_directions.tex`. Model: `models/stage3_cnn.pt`.
+Figures: `curves.pdf`, `feature_space_raw.pdf`, `feature_space_cnn.pdf`, `shift_examples.pdf`, `shift_acc.pdf`, optionally `own_hands.pdf`. Tables: `s3_training.tex`, `s3_comparison.tex`, `s3_silhouette.tex`, `s3_shift.tex`, `s3_shift_directions.tex`. Model: `models/stage3_cnn.pt`. See deviation C-6.
 
 ### B.3.5 Checks
 
@@ -539,6 +539,17 @@ Future agents: read this part before Part B. Entries here override Part B.
 - Effect on results: none on the existing rows. The 0.4 noise is drawn after the other three levels from the same `default_rng(42)`, so the 0.1, 0.2 and 0.3 numbers are unchanged.
 - Decided by: student
 - Follow-up: none.
+
+### C-6: Extra Stage 3 table with the share of unshifted accuracy kept under shifts
+- Date: 2026-12-05
+- Phase: 3
+- Part B section affected: B.3 (shift test outputs, line 436 file list)
+- Planned: shift results as `s3_shift.tex` (mean accuracy per shift) and `s3_shift_directions.tex` only.
+- Done instead: an extra notebook cell after the shift table divides each model's mean accuracy at shifts 1-3 by its accuracy at shift 0 and writes `reports/tables/s3_shift_relative.tex` (percentages). The table is in the Stage 3 report's Robustness section. For this session the table was generated from the 6-decimal shift means printed by the student's 2026-12-04 run, using the same cell code, without rerunning the notebook; the next full run regenerates it.
+- Why: the three models start at different accuracies (0.660, 0.649, 0.846), so the absolute drop alone makes the CNN look least robust; the relative share is the fairer comparison. Student decision after discussing both measures.
+- Effect on results: none on existing tables. New values: raw 91.7 / 70.3 / 50.5 %, PCA 92.3 / 69.9 / 50.0 %, CNN 92.2 / 75.3 / 55.1 % at shifts 1 / 2 / 3.
+- Decided by: student
+- Follow-up: the Phase 4 reproducibility run must regenerate `s3_shift_relative.tex` and confirm it matches.
 
 ---
 

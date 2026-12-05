@@ -28,6 +28,8 @@ The training loss keeps going down while the validation loss stops going down an
   \input{../tables/s3_training.tex}
 \end{table}
 
+We ran 9 epochs and stopped at epoch 9, because the best epoch was epoch 4 and patience was set to 5: in the 5 epochs after epoch 4, the validation loss did not improve. The curves figure shows the cross-entropy loss as a function of the number of epochs, and the accuracy as a function of the number of epochs. In the cross-entropy loss graph, we can see that the training loss falls towards 0 while the validation loss rises after epoch 4. In the accuracy graph, we can see that both the training and the validation accuracy rise, and the training accuracy is higher. Overfitting was avoided by using early stopping and restoring the epoch 4 weights. With patience set to 5, we measured the validation loss after each epoch, and from epoch 5 to epoch 9 the validation loss was increasing. After epoch 9 we stopped and restored the epoch 4 weights. It's important to notice that the validation accuracy keeps rising after epoch 4 while the validation loss also rises. This can happen because after epoch 4 the network becomes more confident on everything. Some borderline validation images might flip from wrong to right, so the validation accuracy can increase. At the same time, the images it still gets wrong, it now gets wrong very confidently, and each of those has a large loss, so the validation loss goes up. So accuracy and loss rise at the same time. Rising loss means overfitting through overconfidence, which is why early stopping on the loss kept epoch 4.
+
 \section{Comparison}
 
 \begin{table}[H]
@@ -37,7 +39,10 @@ The training loss keeps going down while the validation loss stops going down an
   \input{../tables/s3_comparison.tex}
 \end{table}
 
+We want to compare the test accuracy of the CNN with Stages 1 and 2, which are the raw-pixel and PCA classifiers. The comparison table shows 3 models. The first model is the softmax classifier on raw pixels, with 784 features. Its test accuracy is 0.660, its macro-F1 score is 0.645, and its training time is 37.58 seconds. The second model is the softmax classifier on PCA features with k = 150, so it has 150 features. Its test accuracy is 0.649, its macro-F1 score is 0.630, and its training time is 2.11 seconds. The third model is the CNN, whose features are learned by the convolutional layers; it has 1,568 features. Its test accuracy is 0.846, its macro-F1 score is 0.830, and its training time is 86.37 seconds. We can see that the CNN is about 0.2 better than both PCA and raw pixels. One reason for that is that it is trained on nonlinear features that are learned from the labels, while the other two are linear models trained on fixed features. But we can also see that it's the slowest to train: it's more than 2 times slower than raw pixels. We can also see that its number of features, 1,568, is much bigger than for raw pixels and PCA. These 1,568 features (32 feature maps of size 7 $\times$ 7 after the second pooling) are what we give to the softmax classifier, which is a linear classifier, so it receives many more features than the other two classifiers, PCA and raw pixels.
+
 \section{Learned feature space}
+\label{sec:s3-feature-space}
 
 \begin{figure}[H]
   \centering
@@ -59,6 +64,8 @@ The training loss keeps going down while the validation loss stops going down an
   \label{tab:s3-silhouette}
   \input{../tables/s3_silhouette.tex}
 \end{table}
+
+We took the CNN's features just before the softmax layer, projected them to 2D with PCA and colored the points by letter, and we compared them with the same plot for the raw pixels. We reported 2 graphs: the first graph is for the raw pixels, and the second graph is for the CNN features. We also reported a table with the 2D silhouette and the full silhouette for both raw pixels and CNN features. We can see that there are a lot of overlaps in both the raw-pixel and the CNN plots in 2D, but in the full space the CNN is higher than the raw pixels, scoring 0.035, while raw pixels score 0.012. Still, both are close to 0, and in 2D both are almost the same and negative: $-0.164$ for raw pixels and $-0.173$ for the CNN features. Even though the CNN classifies well and gets a higher score in the full space, it still looks messy in 2D, because we squashed 1,568 features to 2 features, which loses a lot of variance. To summarize, in the full space the CNN is higher: in the CNN's feature space, same-letter images are a bit closer together, relative to other letters, than in pixel space, but both scores are still close to 0 and the groups still overlap a lot. In 2D space, both are negative and almost equal to each other, because once squashed to 2D using PCA, the letters are mixed in both plots, so the 2D picture can't show the CNN's advantage. The CNN's features separate letters slightly better than raw pixels, but not as clean clusters. The classifier doesn't need clean clusters (a high silhouette), neither in the 2D PCA projection nor in the full 1,568-dimensional space. It only needs the letters to be separable by linear boundaries in the 1,568 dimensions.
 
 \section{Robustness}
 
@@ -83,21 +90,38 @@ The training loss keeps going down while the validation loss stops going down an
   \label{fig:s3-shift}
 \end{figure}
 
+\begin{table}[H]
+  \centering
+  \caption{Share of the unshifted test accuracy that each model keeps: test accuracy at a shift divided by test accuracy at shift 0 (mean over the four directions).}
+  \label{tab:s3-shift-relative}
+  \input{../tables/s3_shift_relative.tex}
+\end{table}
+
+We shifted the test images by 1, 2 and 3 pixels. For each shift, we tested 4 directions: right, left, down and up, and we measured each classifier's test accuracy. We then reported the mean over the 4 directions for each shift. From 0 to 1 pixel, raw pixels drop by 0.055, PCA + softmax by 0.050 and the CNN by 0.066. From 0 to 2 pixels, raw pixels drop by 0.196, PCA + softmax by 0.195 and the CNN by 0.209. From 0 to 3 pixels, raw pixels drop by 0.327, PCA + softmax by 0.325 and the CNN by 0.380. In absolute points, PCA + softmax loses slightly less than the other two, but the CNN starts from a much higher accuracy, so we also measured the share of its unshifted accuracy that each model keeps (accuracy at the shift divided by accuracy at shift 0). At 1 pixel, all three keep about 92\%. At 2 and 3 pixels, the CNN keeps the largest share: 75.3\% and 55.1\%, against about 70\% and 50\% for raw pixels and PCA + softmax. So relative to its starting accuracy, the CNN is the most robust of the three classifiers. The CNN still loses accuracy under shifts because responses cross the pooling blocks, the last layer still depends on positions in the 7 $\times$ 7 grid, and the CNN was never trained on shifted images. The CNN also gave the highest test accuracy at every shift, while PCA + softmax had the lowest test accuracy at every shift from 0 to 3 pixels.
+
 \section{Prediction vs.\ result}
 
 \subsection{Question 1: do learned features do better?}
 
 \textbf{Prediction.} We predict that the CNN's test accuracy will beat both earlier stages, roughly by 0.1 to 0.2, since it is less sensitive to small shifts in the images, and because the CNN learns its own nonlinear features from the labels, and we expect a nonlinear classifier to beat a linear classifier. It won't be perfect, because if a shift is bigger than the pooling window, we will still get wrong classifications. The CNN should degrade more slowly than raw pixels, but not perfectly. We don't expect a test accuracy of 0.9 to 1.
 
+\textbf{Result.} We predicted an improvement of 0.1 to 0.2 and not a test accuracy of 0.9 to 1. The CNN's test accuracy was 0.846, an improvement of about 0.19 over both earlier stages (0.186 over raw pixels and 0.197 over PCA + softmax), so our prediction was correct. In the robustness test, we showed that relative to its starting accuracy the CNN is the most robust to shifts of 2 and 3 pixels, so our reason that the CNN would beat raw pixels and PCA + softmax because it is less sensitive to shifts holds. Besides that, the CNN uses nonlinear features learned from the labels and passes them to the softmax classifier in the last layer, which is also a justified reason.
+
 \subsection{Question 2: what did it learn?}
 
 \textbf{Prediction.} We expect the CNN's feature plot to show clearer clumps, because we predict that the CNN is less sensitive to small shifts and finds kernel weights that separate the letters better.
+
+\textbf{Result.} We predicted clearer clumps for the CNN features in the 2D plot, but after we projected the CNN features and the raw pixels to 2D with PCA, we saw that both overlap a lot, and both 2D silhouette scores are negative. Why the 2D plots look messy is explained in the Learned feature space section (Section~\ref{sec:s3-feature-space}). In the full space, the silhouette of the CNN features is slightly higher than the silhouette of the raw pixels. This means that our prediction was partly right.
 
 \subsection{Question 3: are learned features more robust?}
 
 \textbf{Prediction.} We predict that the learned features are more robust to shifts. When the test images are shifted by 1 pixel, the CNN's accuracy won't fall, while the PCA and raw-pixel accuracies will fall, because in the best case a 1-pixel shift doesn't affect the 2 $\times$ 2 pooling window. When the test images are shifted by 2 or 3 pixels, we expect the test accuracy of all 3 classifiers to fall. We expect the raw-pixel classifier to come last (third of the 3 classifiers) at all 3 shifts, and we expect the CNN to degrade but still beat the other 2 classifiers.
 
+\textbf{Result.} We predicted that the CNN's accuracy wouldn't fall at a 1-pixel shift, but it fell by 0.066, keeping 92.2\% of its unshifted accuracy. This is because our prediction assumed the best case, where the response stays inside one pooling block, but at many positions a 1-pixel shift crosses into the next block, and then the best case doesn't apply. We predicted that the CNN would beat the others at every shift and be the most robust: it did beat the others at every shift, and relative to its starting accuracy it was the most robust at 2 and 3 pixels, while at 1 pixel all three kept about 92\%. We also predicted that raw pixels would come last, but this is not correct: PCA + softmax came last, with the lowest test accuracy of the 3 classifiers at every shift. Raw pixels and PCA + softmax kept almost the same share of their unshifted accuracy at all three shifts.
+
 \section{AI-use note}
+
+The AI wrote the Stage 3 code: the CNN, training with early stopping and feature extraction in \texttt{src/} (\texttt{cnn.py}), the Stage 3 notebook (\texttt{stage3\_cnn.ipynb}), and the code that makes the figures and tables. It also wrote \texttt{setup.bat} (including the LaTeX install), set up the LaTeX report structure including the figure and table captions, gave the metric formulas, explained concepts, gave hints, and checked our drafts for errors. We wrote all the answers, predictions and analysis ourselves, including the self-check questions and the report, and we ran the notebook ourselves.
 
 \appendix
 

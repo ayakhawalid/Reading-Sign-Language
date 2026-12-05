@@ -95,9 +95,7 @@ Legend for "you" items: the report section named is where your text goes in the 
 - [x] (agent) Single test evaluation; three-model comparison `reports/tables/s3_comparison.tex`.
 - [x] (agent) Feature-space plots `feature_space_raw.pdf`, `feature_space_cnn.pdf`; `reports/tables/s3_silhouette.tex`.
 - [x] (agent) Shift test; `reports/tables/s3_shift.tex`, `s3_shift_directions.tex`; figures `shift_examples.pdf`, `shift_acc.pdf`.
-- [ ] (agent) Optional bonus: `tools/prepare_own_hands.py`; notebook cell that runs only if `data/own_hands/` is non-empty; `own_hands.pdf`.
 - [x] (agent) Headless run; report compiles. 2026-12-04: full run by the student (nbconvert, project `.venv`): early stopping after 9 epochs, best epoch 4; parameter counts 160 / 4,640 / 37,656 = 42,456 match; shift-0 column equals `s3_comparison.tex`; raw and PCA test accuracies equal the Stage 2 tables (0.660, 0.649); `report.pdf` builds without warnings.
-- [ ] (you) Optional bonus: photograph your hand signing several letters against a plain background, crop to the hand, put the files in `data/own_hands/` named like `A_1.jpg`, `B_1.jpg`.
 - [ ] (you) "Training": epochs, how overfitting was avoided.
 - [ ] (you) "Comparison": discuss the three test accuracies.
 - [ ] (you) "Learned feature space": interpret the two plots and the silhouette numbers.
@@ -107,9 +105,16 @@ Legend for "you" items: the report section named is where your text goes in the 
 
 ## Phase 4 - Final report and defense
 
+Timing: week of 2026-12-07 (Stage 3 finished first, on 2026-12-05).
+
+Stage 3 bonus (own-hand photos), moved here from Phase 3 on 2026-12-05; do it before the reproducibility run so the rerun includes it. It is also the Phase 5 gate.
+- [ ] (you) Photograph your hand signing several letters against a plain background, crop to the hand, put the files in `data/own_hands/` named like `A_1.jpg`, `B_1.jpg`.
+- [ ] (agent) `tools/prepare_own_hands.py` (grayscale, square crop, 28x28, x/255); notebook cell that runs only if `data/own_hands/` is non-empty; `reports/figures/stage3/own_hands.pdf`; add `pillow` to `requirements.txt` and log it below; figure in the Stage 3 report.
+- [ ] (you) Short paragraph in the Stage 3 report on how the CNN does on your own photos and why.
+
 - [ ] (agent) Verify `reports/final/report.tex` compiles with the three stage bodies.
 - [ ] (agent) `planning/DEFENSE_PREP.md` with likely oral questions mapped to textbook and report sections. Questions only.
-- [ ] (agent) Clean-venv reproducibility run: fresh venv, install, execute all notebooks headlessly, rebuild all PDFs.
+- [ ] (agent) Clean-venv reproducibility run: fresh venv, install, execute all notebooks headlessly, rebuild all PDFs. Check that the Stage 3 rerun regenerates `s3_shift_relative.tex` with the same values (deviation C-6).
 - [ ] (agent) Sweep submission-facing files for leftover markers (see deviation C-1).
 - [ ] (you) Write the final narrative section in `reports/final/report.tex`: what you learned at each stage and how each answer led to the next question.
 - [ ] (you) Write the final AI-use note.
@@ -118,7 +123,7 @@ Legend for "you" items: the report section named is where your text goes in the 
 
 ## Phase 5 - Extension: live camera demo (D-13)
 
-Order: after Stages 1-3 and the final report are done (target Saturday). Design in PRD D-17.
+Timing: week of 2026-12-07, after Phase 4. Design in PRD D-17.
 
 - [ ] (you) Ask Sharon in a weekly update: may we use a hand detector (MediaPipe) only for drawing the hand skeleton and cropping, with the CNN still classifying? May we fine-tune the CNN on our own photos for the demo only? Record the answers in `planning/PRD.md` Phase 5.
 - [ ] (agent) gate: Phase 3 done and Stage 3 bonus run. `demo/live_camera.py` with the preprocessing shared with `tools/prepare_own_hands.py`; add `opencv-python` to `requirements.txt` and log it below.
