@@ -96,26 +96,30 @@ Legend for "you" items: the report section named is where your text goes in the 
 - [x] (agent) Feature-space plots `feature_space_raw.pdf`, `feature_space_cnn.pdf`; `reports/tables/s3_silhouette.tex`.
 - [x] (agent) Shift test; `reports/tables/s3_shift.tex`, `s3_shift_directions.tex`; figures `shift_examples.pdf`, `shift_acc.pdf`.
 - [x] (agent) Headless run; report compiles. 2026-12-04: full run by the student (nbconvert, project `.venv`): early stopping after 9 epochs, best epoch 4; parameter counts 160 / 4,640 / 37,656 = 42,456 match; shift-0 column equals `s3_comparison.tex`; raw and PCA test accuracies equal the Stage 2 tables (0.660, 0.649); `report.pdf` builds without warnings.
-- [ ] (you) "Training": epochs, how overfitting was avoided.
-- [ ] (you) "Comparison": discuss the three test accuracies.
-- [ ] (you) "Learned feature space": interpret the two plots and the silhouette numbers.
-- [ ] (you) "Robustness": explain accuracy vs shift for the three models.
-- [ ] (you) "Prediction vs. result".
-- [ ] (you) "AI-use note".
+- [x] (you) "Training": epochs, how overfitting was avoided.
+- [x] (you) "Comparison": discuss the three test accuracies.
+- [x] (you) "Learned feature space": interpret the two plots and the silhouette numbers.
+- [x] (you) "Robustness": explain accuracy vs shift for the three models.
+- [x] (you) "Prediction vs. result".
+- [x] (you) "AI-use note". (Stage 3 report finished 2026-12-05, commit d45d35b.)
 
 ## Phase 4 - Final report and defense
 
 Timing: week of 2026-12-07 (Stage 3 finished first, on 2026-12-05).
 
 Stage 3 bonus (own-hand photos), moved here from Phase 3 on 2026-12-05; do it before the reproducibility run so the rerun includes it. It is also the Phase 5 gate.
-- [ ] (you) Photograph your hand signing several letters against a plain background, crop to the hand, put the files in `data/own_hands/` named like `A_1.jpg`, `B_1.jpg`.
-- [ ] (agent) `tools/prepare_own_hands.py` (grayscale, square crop, 28x28, x/255); notebook cell that runs only if `data/own_hands/` is non-empty; `reports/figures/stage3/own_hands.pdf`; add `pillow` to `requirements.txt` and log it below; figure in the Stage 3 report.
+- [x] (you) Photograph your hand signing several letters against a plain background, crop to the hand, put the files in `data/own_hands/` named like `A_1.jpg`, `B_1.jpg`.
+- [x] (agent) `tools/prepare_own_hands.py` (EXIF rotation, grayscale, centred square crop, 28x28 with area averaging, x/255; `python tools/prepare_own_hands.py` checks the photos); last cell of `notebooks/stage3_cnn.ipynb` predicts them only if `data/own_hands/` is non-empty and saves `reports/figures/stage3/own_hands.pdf`; `pillow` pinned and logged below. 2026-12-11: tested on fake photos in the scratchpad (see TEXTBOOK C-7).
+- [x] (agent) After the photos exist and the notebook has run: add the `own_hands.pdf` figure to the Stage 3 report. 2026-12-11: section "Own hand photos" with the figure, before the AI-use note; the paragraph is yours. See TEXTBOOK C-8 for how the figure was made.
+- [x] (you) Optional: write a prediction for the own-photo accuracy in the Stage 3 report before the run.
+  - 2026-12-11, before the run (said in chat): "A and S won't be right, the rest will be fine." Photos: A_1, B_1, S_1, V_1, W_1 in `data/own_hands/` (copied from the WhatsApp files in `docs/`). Student will elaborate in the report.
 - [ ] (you) Short paragraph in the Stage 3 report on how the CNN does on your own photos and why.
 
-- [ ] (agent) Verify `reports/final/report.tex` compiles with the three stage bodies.
-- [ ] (agent) `planning/DEFENSE_PREP.md` with likely oral questions mapped to textbook and report sections. Questions only.
+- [ ] (agent) Verify `reports/final/report.tex` compiles with the three stage bodies. 2026-12-11: not possible on the computer with user folder `lovel` (no MiKTeX); run `setup.bat` there or do it on another computer.
+- Note 2026-12-11: `models/stage3_cnn.pt` exists only on the computer that ran Stage 3 (`models/` is gitignored). The reproducibility run recreates it; Phase 5 needs it on the presentation laptop.
+- [x] (agent) `planning/DEFENSE_PREP.md` with likely oral questions mapped to textbook and report sections. Questions only. 2026-12-11: 34 questions.
 - [ ] (agent) Clean-venv reproducibility run: fresh venv, install, execute all notebooks headlessly, rebuild all PDFs. Check that the Stage 3 rerun regenerates `s3_shift_relative.tex` with the same values (deviation C-6).
-- [ ] (agent) Sweep submission-facing files for leftover markers (see deviation C-1).
+- [ ] (agent) Sweep submission-facing files for leftover markers (see deviation C-1). 2026-12-11: clean (matches only inside saved notebook image outputs); repeat after the final prose is written.
 - [ ] (you) Write the final narrative section in `reports/final/report.tex`: what you learned at each stage and how each answer led to the next question.
 - [ ] (you) Write the final AI-use note.
 - [ ] (you) In the final AI-use note, mention that AI helped build the plan in `planning/` (D-15).
@@ -140,3 +144,6 @@ Record here any time final cells were rerun after prose was written, any change 
 
 - 2026-11-04: `requirements.txt` created with pinned versions (numpy 2.5.4, pandas 3.1.1, scipy 1.18.1, scikit-learn 1.9.1, matplotlib 3.11.2, seaborn 0.13.2, joblib 1.6.0, torch 2.15.0, jupyter 1.1.1, nbconvert 7.17.2, ipykernel 7.4.0).
 - 2026-11-11: `setup.bat` now also installs MiKTeX 25.12 (package auto-install on), Strawberry Perl and the LaTeX Workshop extension; `latexmk -pdf` tested with `reports/preamble.tex` on Aia's computer. Mohamed: rerun `setup.bat` on both computers.
+- 2026-12-11: `pillow==13.0.0` added to `requirements.txt` for `tools/prepare_own_hands.py` (it was already installed as a matplotlib dependency). Rerun `setup.bat` on every computer.
+- 2026-12-11: Stage 3 notebook rerun in full on the computer with user folder `lovel` to produce `own_hands.pdf` (no `stage3_cnn.pt` there). Tables and figures differed slightly from the committed run (CNN test 0.845 vs 0.846, raw 0.659 vs 0.660, CNN time 115.9 s vs 86.37 s, shift cells up to 0.002). Student chose to restore the committed results; only `own_hands.pdf` and the two new bonus cells (without outputs) were kept. See TEXTBOOK C-8.
+- 2026-12-11: own-hand photos replaced by the student with closer shots (A, B, S, V, W); `own_hands.pdf` regenerated with the saved CNN from the rerun above: 1/5 correct (first set 0/5). See TEXTBOOK C-8.

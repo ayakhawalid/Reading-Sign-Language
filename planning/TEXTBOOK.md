@@ -429,7 +429,7 @@ class SmallCNN(nn.Module):
 6. Load Stage 1 and Stage 2 models; compute (or reload from the Stage 1/2 tables) their test accuracy; table `reports/tables/s3_comparison.tex`: Model, Features, Number of features, Test acc, Macro-F1, Training time (s).
 7. Feature space on the **validation split** (not test, to keep the test set for numbers only): `F_cnn = extract_features(model, Xva)`; `PCA(2).fit_transform` on `F_cnn` and separately on `Xva`. Scatter each with the 24-colour palette, one shared legend, same figure size -> `feature_space_raw.pdf`, `feature_space_cnn.pdf`. Silhouette score (`sklearn.metrics.silhouette_score`, labels = letters) on the 2D projections and on the full-dimensional features, computed on a fixed random subsample of 5,000 val images for speed -> `reports/tables/s3_silhouette.tex`: rows Raw pixels, CNN features; columns Silhouette (2D), Silhouette (full).
 8. Shift test: for `s in [1, 2, 3]` and direction in `[(s,0), (-s,0), (0,s), (0,-s)]`: `Xs = shift(Xte_images, dx, dy)`; accuracy of Stage 1 model on `Xs.reshape(-1, 784)`, Stage 2 model on `pca.transform(...)[:, :K_STAR]`, CNN on `Xs[:, None]`. Table `reports/tables/s3_shift.tex`: rows Raw pixels, PCA + softmax, CNN; columns Shift 0, 1, 2, 3 (averaged over the four directions). Appendix table `s3_shift_directions.tex` with every direction. Figure `shift_acc.pdf`: accuracy vs shift for the three models. Figure `shift_examples.pdf`: one test image at shift 0, 1, 2, 3 to the right.
-9. Optional bonus: if `data/own_hands/` contains images, run `tools/prepare_own_hands.py` logic (convert to grayscale, crop to square, resize to 28 x 28 with `PIL`, scale to [0,1]; optionally invert if the background is dark) and predict with the CNN; grid of your images with predicted and true letter in titles -> `own_hands.pdf`. Add `pillow` to `requirements.txt` only if this is used (log in TODO).
+9. Optional bonus: if `data/own_hands/` contains images, run `tools/prepare_own_hands.py` logic (convert to grayscale, crop to square, resize to 28 x 28 with `PIL`, scale to [0,1]; optionally invert if the background is dark) and predict with the CNN; grid of your images with predicted and true letter in titles -> `own_hands.pdf`. Add `pillow` to `requirements.txt` only if this is used (log in TODO). See deviations C-7 and C-8.
 
 ### B.3.4 Outputs checklist
 
@@ -550,6 +550,26 @@ Future agents: read this part before Part B. Entries here override Part B.
 - Effect on results: none on existing tables. New values: raw 91.7 / 70.3 / 50.5 %, PCA 92.3 / 69.9 / 50.0 %, CNN 92.2 / 75.3 / 55.1 % at shifts 1 / 2 / 3.
 - Decided by: student
 - Follow-up: the Phase 4 reproducibility run must regenerate `s3_shift_relative.tex` and confirm it matches.
+
+### C-7: Own-hands bonus: EXIF rotation, area resizing, and a per-photo table
+- Date: 2026-12-11
+- Phase: 4 (Stage 3 bonus, moved from Phase 3)
+- Part B section affected: B.3.3 item 9
+- Planned: grayscale, square crop, resize to 28 x 28 with PIL, scale to [0,1], optional invert; a grid of photos with true and predicted letter -> `own_hands.pdf`.
+- Done instead: the same steps, plus (a) the phone's EXIF rotation is applied first so photos are upright, (b) the crop is the largest centred square and the resize uses PIL's BOX (area-averaging) filter, the same as the planned OpenCV area interpolation in the Phase 5 demo, (c) inversion is off by default, (d) the notebook also shows a per-photo table (probability of the predicted letter, probability of the true letter, rank of the true letter) and prints accuracy and top-3 accuracy. The table is only displayed, not exported. Files whose letter is not one of the 24 (J, Z, typos) are skipped with a message.
+- Why: phone photos are often stored sideways with an EXIF flag; area averaging is the standard way to shrink a large photo without aliasing; the rank of the true letter shows near misses that plain accuracy hides on a handful of photos.
+- Effect on results: none on any stage table or figure; the cell does nothing while `data/own_hands/` is empty.
+- Decided by: agent (default; the student may change it before the photos are run)
+
+### C-8: `own_hands.pdf` made by a separate Stage 3 run; committed Stage 3 results kept
+- Date: 2026-12-11
+- Phase: 4
+- Part B section affected: B.3.3 item 9, B.4 item 3
+- Planned: the bonus cell runs as part of the Stage 3 run whose numbers are in the report.
+- Done instead: `models/stage3_cnn.pt` was not on the computer with the photos (user folder `lovel`), so the whole notebook was rerun there. That run gave CNN test 0.845 (committed 0.846), raw-pixel test 0.659 (committed 0.660, because this computer holds the Stage 2 refit of the raw model, see C-4), CNN training time 115.9 s (committed 86.37 s), and shift cells within 0.002 of the committed tables; early stopping again after 9 epochs, best epoch 4. The committed tables, figures and notebook outputs were restored; only `reports/figures/stage3/own_hands.pdf` from this run was kept, and the two bonus cells were added without outputs. Own-photo result of this run: 0/5 correct, true letter in the top 3 for 1/5 (first photo set: hand small in the frame, everything predicted as G or P). The student then replaced the photos with closer shots (same letters, same file names); predicted with the same saved `stage3_cnn.pt`, without retraining: 1/5 correct (V), true letter in the top 3 for 1/5. `own_hands.pdf` now shows the second set. The first set is kept outside the repository. A copy of the executed notebook was kept outside the repository.
+- Why: the student's Stage 3 prose quotes the committed numbers; the differences are within the 0.5 pp CPU tolerance of B.4.
+- Effect on results: none on any table. `own_hands.pdf` comes from a CNN trained in a different run from the one behind the Stage 3 tables. The Phase 4 reproducibility run regenerates everything, including the figure, from one run.
+- Decided by: student
 
 ---
 

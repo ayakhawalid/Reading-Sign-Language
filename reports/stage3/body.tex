@@ -119,6 +119,15 @@ We shifted the test images by 1, 2 and 3 pixels. For each shift, we tested 4 dir
 
 \textbf{Result.} We predicted that the CNN's accuracy wouldn't fall at a 1-pixel shift, but it fell by 0.066, keeping 92.2\% of its unshifted accuracy. This is because our prediction assumed the best case, where the response stays inside one pooling block, but at many positions a 1-pixel shift crosses into the next block, and then the best case doesn't apply. We predicted that the CNN would beat the others at every shift and be the most robust: it did beat the others at every shift, and relative to its starting accuracy it was the most robust at 2 and 3 pixels, while at 1 pixel all three kept about 92\%. We also predicted that raw pixels would come last, but this is not correct: PCA + softmax came last, with the lowest test accuracy of the 3 classifiers at every shift. Raw pixels and PCA + softmax kept almost the same share of their unshifted accuracy at all three shifts.
 
+\section{Own hand photos}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{stage3/own_hands.pdf}
+  \caption{Our own photos after preprocessing (grayscale, centred square crop, $28\times28$), with the true letter, the CNN's predicted letter and its probability.}
+  \label{fig:s3-own-hands}
+\end{figure}
+
 \section{AI-use note}
 
 The AI wrote the Stage 3 code: the CNN, training with early stopping and feature extraction in \texttt{src/} (\texttt{cnn.py}), the Stage 3 notebook (\texttt{stage3\_cnn.ipynb}), and the code that makes the figures and tables. It also wrote \texttt{setup.bat} (including the LaTeX install), set up the LaTeX report structure including the figure and table captions, gave the metric formulas, explained concepts, gave hints, and checked our drafts for errors. We wrote all the answers, predictions and analysis ourselves, including the self-check questions and the report, and we ran the notebook ourselves.
