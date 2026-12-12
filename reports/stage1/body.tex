@@ -1,6 +1,6 @@
 \section{Self-check}
 
-\subsection{Weight vector of one class as a 28$\times$28 image}
+\subsection{Weight vector of one class as a \texorpdfstring{28$\times$28}{28 x 28} image}
 
 A pixel receiving a large positive weight means that for the class, that pixel is often bright, and less bright for the other classes. Therefore multiplying the weight by the scaled pixel value raises the score, which raises the probability for that class to be the right class for that input in relation to the other classes. A large negative weight means that, for this class, the pixel is usually dark, so if it’s bright in an input, the score drops. When the weight vector is reshaped to 28$\times$28 and shown as an image, the positive weights roughly trace where this letter’s hand usually appears, and the negative weights mark the areas that should stay empty for this letter.
 

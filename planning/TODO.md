@@ -113,15 +113,15 @@ Stage 3 bonus (own-hand photos), moved here from Phase 3 on 2026-12-05; do it be
 - [x] (agent) After the photos exist and the notebook has run: add the `own_hands.pdf` figure to the Stage 3 report. 2026-12-11: section "Own hand photos" with the figure, before the AI-use note; the paragraph is yours. See TEXTBOOK C-8 for how the figure was made.
 - [x] (you) Optional: write a prediction for the own-photo accuracy in the Stage 3 report before the run.
   - 2026-12-11, before the run (said in chat): "A and S won't be right, the rest will be fine." Photos: A_1, B_1, S_1, V_1, W_1 in `data/own_hands/` (copied from the WhatsApp files in `docs/`). Student will elaborate in the report.
-- [ ] (you) Short paragraph in the Stage 3 report on how the CNN does on your own photos and why.
+- [x] (you) Short paragraph in the Stage 3 report on how the CNN does on your own photos and why. 2026-12-12, with the three-model table `s3_own_hands_models.tex` (TEXTBOOK C-8).
 
-- [ ] (agent) Verify `reports/final/report.tex` compiles with the three stage bodies. 2026-12-11: not possible on the computer with user folder `lovel` (no MiKTeX); run `setup.bat` there or do it on another computer.
+- [x] (agent) Verify `reports/final/report.tex` compiles with the three stage bodies. 2026-12-12 on Aia's computer: 26 pages, no warnings (one Stage 1 heading got `\texorpdfstring` for the PDF bookmark). Rebuild again after the final narrative is written. 2026-12-11: not possible on the computer with user folder `lovel` (no MiKTeX); run `setup.bat` there or do it on another computer.
 - Note 2026-12-11: `models/stage3_cnn.pt` exists only on the computer that ran Stage 3 (`models/` is gitignored). The reproducibility run recreates it; Phase 5 needs it on the presentation laptop.
 - [x] (agent) `planning/DEFENSE_PREP.md` with likely oral questions mapped to textbook and report sections. Questions only. 2026-12-11: 34 questions.
-- [ ] (agent) Clean-venv reproducibility run: fresh venv, install, execute all notebooks headlessly, rebuild all PDFs. Check that the Stage 3 rerun regenerates `s3_shift_relative.tex` with the same values (deviation C-6).
+- [x] (agent) Reproducibility run: execute all notebooks headlessly. Check that the Stage 3 rerun regenerates `s3_shift_relative.tex` with the same values (deviation C-6). 2026-12-12, on Aia's computer, on a copy of the repository outside the project folder (student's choice: committed notebooks, tables and reports left untouched), project `.venv` (not a fresh venv), no saved models: all four notebooks ran without errors (35 s, 279 s, 87 s, 158 s). Split arrays identical; every accuracy, F1, silhouette and shift number identical to the committed tables, including `s3_shift_relative.tex`; CNN again 9 epochs, best epoch 4; own-hands bonus cell ran (2/27). Only training times differ (machine load). PDFs not rebuilt from the copy.
 - [ ] (agent) Sweep submission-facing files for leftover markers (see deviation C-1). 2026-12-11: clean (matches only inside saved notebook image outputs); repeat after the final prose is written.
 - [ ] (you) Write the final narrative section in `reports/final/report.tex`: what you learned at each stage and how each answer led to the next question.
-- [ ] (you) Write the final AI-use note.
+- [x] (you) Write the final AI-use note. 2026-12-12: the three stage notes combined, at the student's request.
 - [ ] (you) In the final AI-use note, mention that AI helped build the plan in `planning/` (D-15).
 - [ ] (you) Rehearse with `planning/DEFENSE_PREP.md`.
 

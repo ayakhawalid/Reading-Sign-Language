@@ -128,6 +128,17 @@ We shifted the test images by 1, 2 and 3 pixels. For each shift, we tested 4 dir
   \label{fig:s3-own-hands}
 \end{figure}
 
+We photographed our own hand signs. We tried 4 times, which resulted in 27 images in total, with different settings: person, lighting and background. Then we preprocessed the photos into the same format as the dataset, 28 $\times$ 28 grayscale, and tested the best model, the CNN, and for comparison also the other two models. We predicted that the CNN would be the best, that similar hand signs, like the letters A and S, would fail, and that the other letters would succeed. The CNN got only 2 of the 27 photos right and failed on all the other photos, but its 2 of 27 was still the highest of the three models. So our prediction that the other letters would succeed was wrong. The results of all three models are shown in the following table.
+
+\begin{table}[H]
+  \centering
+  \caption{All three models on our 27 own photos. The rank of the true letter is its position when the 24 letters are sorted by the model's probability (1 = predicted letter).}
+  \label{tab:s3-own-hands-models}
+  \input{../tables/s3_own_hands_models.tex}
+\end{table}
+
+We tried several settings to test whether the results would improve. We tried a dark background and a light grey background to match the dataset, and we checked that the brightness matched the training images. We tried a contrast fix using code, and we tried the hand of a second person. None of these helped. This means that the CNN fails because it was trained only on this dataset, and its test accuracy of 0.846 is measured on a test set from the same dataset. If we made a test set with a different setup, the CNN would likely fail. It would help to train on more varied photos, or to combine different datasets.
+
 \section{AI-use note}
 
 The AI wrote the Stage 3 code: the CNN, training with early stopping and feature extraction in \texttt{src/} (\texttt{cnn.py}), the Stage 3 notebook (\texttt{stage3\_cnn.ipynb}), and the code that makes the figures and tables. It also wrote \texttt{setup.bat} (including the LaTeX install), set up the LaTeX report structure including the figure and table captions, gave the metric formulas, explained concepts, gave hints, and checked our drafts for errors. We wrote all the answers, predictions and analysis ourselves, including the self-check questions and the report, and we ran the notebook ourselves.
