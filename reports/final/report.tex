@@ -38,11 +38,13 @@ After switching to PCA we found out that 150 components keep about 97\% of the v
 
 In the noise test, when we added random noise to the test set and compared raw pixels with PCA features, we saw slightly better performance for PCA than raw pixels, starting from $\sigma = 0.2$, because when we add random noise to the 784 pixels of the test image, PCA turns the image into 150 components, which results in keeping only about 19\% of the noise (19\% comes from 150 (components) / 784 (pixels) = 0.19 = 19\%).
 
-PCA didn't improve test accuracy because it helps keep the variance, but since it's unsupervised it didn't give us features that help separate more correctly, plus it's a linear method which creates each component from the weighted sum of the pixels, so it can't create non-linear features.
+PCA didn't improve test accuracy because it helps keep the variance, but since it's unsupervised it didn't give us features that help separate more correctly, plus it's a linear method which means each component score is a weighted sum of the pixels, so it can't create non-linear features.
 
 This raised a question that needs action: what if the features were non-linear and learned from the labels (supervised) by a small CNN? Which led to stage 3.
 
 In stage 3 we found a big improvement in test accuracy: 0.846, about 0.19 higher than raw pixels and PCA features. CNN features along with the softmax classifier didn't pass the 0.9 test accuracy probably because it wasn't fully robust to shifts (natural small variations in hand position between images) outside the pooling window.
+
+The shift test also showed that PCA has the same position problem as raw pixels, since each component is still a fixed weighted sum of pixels. It had the lowest accuracy at every shift.
 
 We also learned that the CNN doesn't need its features to form clean clusters in either 2D or 1568 dimensional space, it only needs the letters to be separable by linear boundaries in the 1568 dimensions.
 
