@@ -571,6 +571,30 @@ Future agents: read this part before Part B. Entries here override Part B.
 - Effect on results: none on any table. `own_hands.pdf` comes from a CNN trained in a different run from the one behind the Stage 3 tables. The Phase 4 reproducibility run regenerates everything, including the figure, from one run.
 - Decided by: student
 
+### C-9: Live demo uses its own CNN, trained on public datasets with augmentation
+- Date: 2026-12-12
+- Phase: 5
+- Part B section affected: none (Phase 5 has no Part B section); PRD D-13 and D-17, AGENTS.md Section 5
+- Planned: the demo uses only the trained Stage 3 CNN.
+- Done instead: a separate model, `models/demo_cnn.pt`, with the same architecture. Training data (`demo/prepare_data.py`, seed 42, 48,000 images): Surrey signers A-D (24,000), debashishsau (9,600 plus 2,400 rotated cutouts), kapillondhe (4,800), Sign Language MNIST Stage 3 training split (7,200). Validation: Surrey signer E. Augmentation: mirroring, rotation, zoom, shift, light, contrast, noise. SigNN was left out because its hands need cropping, which needs a hand detector; 711 of its images are also in danrasband. The other datasets were too repetitive.
+- Settings chosen on signer E only, 25 epochs each (best-epoch accuracy): scratch with strength 0.5 49%, scratch 1.0 48%, Stage 3 weights 0.5 44%, Stage 3 weights 1.0 40%. Final: scratch, 0.5, best epoch 15.
+- Why: the Stage 3 CNN gets 2/27 own photos and 4-16% on other datasets.
+- Results, Stage 3 CNN -> demo CNN: signer E 6.4% -> 49.2%; danrasband 5.7% -> 14.4%; own photos 2/27 -> 13/27 (top 3: 3 -> 20); Kaggle test 84.5% -> 53.6%. Own photos on the dark knitted background 3/10, all others 10/17. Weakest letters on signer E: Q, O, P, K, T. An earlier 40-epoch run from the Stage 3 weights with strength 1.0 (own photos 12/27, signer E 44.4%) is kept as `models/demo_cnn_finetuned.pt`. The own photos and danrasband were looked at after both runs but not used to choose settings.
+- Effect on results: none on Stages 1-3; `models/stage3_cnn.pt` is unchanged.
+- Decided by: student (datasets, training); agent (from scratch, augmentation, caps), to be confirmed by the student
+- Follow-up: test with a real webcam.
+
+### C-10: Larger demo CNN on hand crops, trained on the graphics card
+- Date: 2026-12-13
+- Phase: 5
+- Part B section affected: none; PRD D-13 and D-17, AGENTS.md Sections 5 and 7
+- Planned: fixed square, Stage 3 architecture, mentor approval before any hand detector, packages only in the project venv.
+- Done instead: MediaPipe finds the hand and `demo/hand_crop.py` cuts out a square; a larger CNN (`demo/network.py`: 8 convolutional layers with batch norm, 1.18 million parameters, 64x64 grayscale input) reads the letter. Data in `demo/prepare_crops.py`: Surrey A-D, debashishsau, SigNN without the danrasband copies, kapillondhe, ruslanbredun, ayuraj. Validation on two people outside training: Surrey signer E and grassknoted. Test: danrasband and own photos. Images without a detected hand count as wrong in validation and test. Training (`demo/train_large_cnn.py`) uses a second environment, `.venv_gpu`.
+- Why: the Stage 3 architecture underfits the varied data (C-9); the student wants the demo to work as well as possible.
+- Effect on results: none on Stages 1-3.
+- Decided by: student (detector, larger CNN, no approval needed); agent (architecture, data mix)
+- Follow-up: add the training results here and to the README.
+
 ---
 
 # Part D - Glossary

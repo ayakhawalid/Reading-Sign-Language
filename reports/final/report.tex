@@ -26,6 +26,28 @@
 
 \section{What each stage taught us and how it led to the next question}
 
+In our project we compare 3 kinds of features by measuring their effect on the softmax classifier to predict letters of the ASL.
+
+At first we passed raw pixels to the softmax classifier and we reached 0.66 test accuracy. We learned from the weight images that the classifier gives higher absolute weights for brighter and darker values where it helps it better classify this letter from the other letters, where those regions don't have those pixel values.
+
+(M-S, R-U, V-W, K-R, U-K) are the most confused pairs of letters because they have smaller changes in values and their training images' distinguishing details land on different pixels each time, which will confuse the classifier with the other letter since the changes are small and a fixed weight per pixel can't follow them.
+
+In this stage, the softmax classifier learned a fixed weight per pixel for each letter, which made it miss small differences between images that may be enough to mean a different letter. We need to compare and figure out if passing PCA features will help improve the test accuracy, since PCA gives fewer features while keeping most of the variance. Many pixels repeat the same information, so training on fewer features might help, and dropping the small directions might remove noise.
+
+After switching to PCA we found out that 150 components keep about 97\% of the variance, which proves that we don't need all the 784 pixels to represent the training set, but unfortunately the test accuracy didn't improve and stayed almost the same: 0.649, but the training was much faster.
+
+In the noise test, when we added random noise to the test set and compared raw pixels with PCA features, we saw slightly better performance for PCA than raw pixels, starting from $\sigma = 0.2$, because when we add random noise to the 784 pixels of the test image, PCA turns the image into 150 components, which results in keeping only about 19\% of the noise (19\% comes from 150 (components) / 784 (pixels) = 0.19 = 19\%).
+
+PCA didn't improve test accuracy because it helps keep the variance, but since it's unsupervised it didn't give us features that help separate more correctly, plus it's a linear method which creates each component from the weighted sum of the pixels, so it can't create non-linear features.
+
+This raised a question that needs action: what if the features were non-linear and learned from the labels (supervised) by a small CNN? Which led to stage 3.
+
+In stage 3 we found a big improvement in test accuracy: 0.846, about 0.19 higher than raw pixels and PCA features. CNN features along with the softmax classifier didn't pass the 0.9 test accuracy probably because it wasn't fully robust to shifts (natural small variations in hand position between images) outside the pooling window.
+
+We also learned that the CNN doesn't need its features to form clean clusters in either 2D or 1568 dimensional space, it only needs the letters to be separable by linear boundaries in the 1568 dimensions.
+
+In order for us to build a classifier for real photos of ASL letters, we have to give the softmax classifier even more robust features. It can be done by trying other neural networks that have pooling with different window sizes, and by fine-tuning on other datasets, since the classifier gives poor test accuracy on test sets that vary from the setup of the dataset it was trained on (checked in the bonus section).
+
 \section{AI-use note}
 
 The AI wrote the code for all three stages: the code in \texttt{src/} (including the softmax, PCA, reconstruction and noise functions, and the CNN with early stopping and feature extraction), the notebooks (\texttt{.ipynb}), the preprocessing of our own photos (\texttt{tools/prepare\_own\_hands.py}), and the code that makes the figures and tables. It also wrote \texttt{setup.bat} (including the LaTeX install), set up the LaTeX report structure including the figure and table captions, gave the metric formulas, and checked our drafts for errors. We wrote all the answers, predictions and analysis ourselves, including the self-check questions and the report, and we ran the notebooks ourselves.

@@ -38,6 +38,18 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/stage3_cnn.ipynb
 
 All random seeds are fixed (42). The validation split used by every stage is built once by the first notebook and stored in `data/splits/split_v1.npz`. The official test set is evaluated once per stage.
 
+## Live camera demo
+
+An extension, separate from the three stages. `demo/live_camera.py` reads a static letter from the webcam and shows the 28x28 image the network receives, its three most likely letters and its first-layer feature maps.
+
+```powershell
+python demo/prepare_data.py --datasets C:\path\to\sign-language-datasets
+python demo/train_demo_cnn.py
+python demo/live_camera.py
+```
+
+The demo uses the Stage 3 network design, trained from scratch with augmentation on Sign Language MNIST and public ASL datasets (Surrey fingerspelling, ASL Alphabet by debashishsau, ASL by kapillondhe) and saved as `models/demo_cnn.pt`. The Stage 3 network and its results are unchanged; `--model stage3` runs it in the demo for comparison. One hand should fill the square, in front of a plain background. J and Z need motion and are not recognised. The demo network is far from perfect: it reads 49% of the images of a signer it never saw in training (74% within its three most likely letters), 48% of our own 27 photos and 14% of a test set with cluttered backgrounds.
+
 ## Reports
 
 LaTeX sources are in `reports/stage1/`, `reports/stage2/`, `reports/stage3/` and `reports/final/`. Build any of them with `latexmk -pdf report.tex` from inside its directory, or open `report.tex` in Cursor and save it: LaTeX Workshop builds it and shows the PDF in a side panel. A stage report builds only after that stage's notebook has created its figures and tables. The final report combines the three stage reports.
@@ -50,6 +62,7 @@ notebooks/   one notebook per stage
 src/signlang/ shared code: data loading, split, metrics, plotting, perturbations, CNN
 tools/       helpers for building LaTeX tables
 models/      fitted models (not committed)
+demo/        live camera demo and the training of its network
 reports/     LaTeX reports, figures and tables
 docs/        reference images of the ASL alphabet
 ```

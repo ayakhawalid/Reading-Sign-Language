@@ -236,6 +236,8 @@ Open questions for the mentors (ask in a weekly update):
 1. May we use a hand detector (for example MediaPipe Hands) only to find and crop the hand, or should we stick to a fixed on-screen square?
 2. May we fine-tune the Stage 3 CNN on our own photos for the demo only, given that the graded stages forbid training on anything but the Kaggle training split?
 
+Answers: question 2, reported by the student in chat on 2026-12-12: Sharon is in favour of fine-tuning a separate demo model on public ASL datasets ("sharon is a big fan"). This covers fine-tuning on public datasets. The best demo model turned out to be trained from scratch instead (TEXTBOOK C-9); the student still has to tell Sharon. `stage3_cnn.pt` and the stage results stay unchanged. Update 2026-12-13: the student decided that Phase 5 is the team's own ungraded bonus and does not need mentor approval ("sharon's opinion doesn't matter here"). A hand detector for cropping and a larger CNN are therefore in use for the demo (TEXTBOOK C-10). Letters are still read only by a CNN.
+
 Question 1 only matters for the optional MediaPipe add-on in D-17; the main demo uses the fixed square and needs no hand detector.
 
 Agent tasks (design in D-17):

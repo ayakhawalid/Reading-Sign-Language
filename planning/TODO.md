@@ -119,8 +119,8 @@ Stage 3 bonus (own-hand photos), moved here from Phase 3 on 2026-12-05; do it be
 - Note 2026-12-11: `models/stage3_cnn.pt` exists only on the computer that ran Stage 3 (`models/` is gitignored). The reproducibility run recreates it; Phase 5 needs it on the presentation laptop.
 - [x] (agent) `planning/DEFENSE_PREP.md` with likely oral questions mapped to textbook and report sections. Questions only. 2026-12-11: 34 questions.
 - [x] (agent) Reproducibility run: execute all notebooks headlessly. Check that the Stage 3 rerun regenerates `s3_shift_relative.tex` with the same values (deviation C-6). 2026-12-12, on Aia's computer, on a copy of the repository outside the project folder (student's choice: committed notebooks, tables and reports left untouched), project `.venv` (not a fresh venv), no saved models: all four notebooks ran without errors (35 s, 279 s, 87 s, 158 s). Split arrays identical; every accuracy, F1, silhouette and shift number identical to the committed tables, including `s3_shift_relative.tex`; CNN again 9 epochs, best epoch 4; own-hands bonus cell ran (2/27). Only training times differ (machine load). PDFs not rebuilt from the copy.
-- [ ] (agent) Sweep submission-facing files for leftover markers (see deviation C-1). 2026-12-11: clean (matches only inside saved notebook image outputs); repeat after the final prose is written.
-- [ ] (you) Write the final narrative section in `reports/final/report.tex`: what you learned at each stage and how each answer led to the next question.
+- [x] (agent) Sweep submission-facing files for leftover markers (see deviation C-1). 2026-12-11: clean (matches only inside saved notebook image outputs); 2026-12-13: repeated after the final prose was added, clean.
+- [x] (you) Write the final narrative section in `reports/final/report.tex`: what you learned at each stage and how each answer led to the next question. Done 2026-12-13 (students' text, copied in from their document). The PDF still has to be rebuilt.
 - [x] (you) Write the final AI-use note. 2026-12-12: the three stage notes combined, at the student's request.
 - [ ] (you) In the final AI-use note, mention that AI helped build the plan in `planning/` (D-15).
 - [ ] (you) Rehearse with `planning/DEFENSE_PREP.md`.
@@ -129,9 +129,13 @@ Stage 3 bonus (own-hand photos), moved here from Phase 3 on 2026-12-05; do it be
 
 Timing: week of 2026-12-07, after Phase 4. Design in PRD D-17.
 
-- [ ] (you) Ask Sharon in a weekly update: may we use a hand detector (MediaPipe) only for drawing the hand skeleton and cropping, with the CNN still classifying? May we fine-tune the CNN on our own photos for the demo only? Record the answers in `planning/PRD.md` Phase 5.
-- [ ] (agent) gate: Phase 3 done and Stage 3 bonus run. `demo/live_camera.py` with the preprocessing shared with `tools/prepare_own_hands.py`; add `opencv-python` to `requirements.txt` and log it below.
-- [ ] (agent) Demo panels (D-17): webcam with fixed square; 28x28 "what the CNN sees"; top-3 letters with probability bars; 16 live conv1 feature maps; snapshot key.
+- [ ] (agent) Larger demo CNN (TEXTBOOK C-10): crops with `demo/prepare_crops.py`, then train with `demo/train_large_cnn.py` in `.venv_gpu`; add results to C-10 and the README.
+- [x] (you) No longer needed, student decision 2026-12-13 (PRD Phase 5). Ask Sharon in a weekly update: may we use a hand detector (MediaPipe) only for drawing the hand skeleton and cropping, with the CNN still classifying? May we fine-tune the CNN on our own photos for the demo only? Record the answers in `planning/PRD.md` Phase 5.
+- [x] (agent) gate: Phase 3 done and Stage 3 bonus run. `demo/live_camera.py` with the preprocessing shared with `tools/prepare_own_hands.py`; add `opencv-python` to `requirements.txt` and log it below.
+- [x] (agent) Demo model: `demo/prepare_data.py`, `demo/train_demo_cnn.py`, `models/demo_cnn.pt` (not in git; copy it to the presentation laptop). Results in TEXTBOOK C-9.
+- [ ] (you) Run `demo/live_camera.py` on a laptop with a webcam. 2026-12-12: tested only with a simulated camera, the training computer has none.
+- [ ] (you) Collect webcam test frames with the `s` key (about 10 per letter, both of you, two rooms; saved in `data/webcam_test/`). Never train on them.
+- [x] (agent) Demo panels (D-17): webcam with fixed square; 28x28 "what the CNN sees"; top-3 letters with probability bars; 16 live conv1 feature maps; snapshot key.
 - [ ] (agent) Optional, only if Sharon approves and it installs: MediaPipe hand skeleton overlay and hand-box cropping.
 - [ ] (agent) README section with a demo GIF or video and its limitations.
 - [ ] (you) Go through `demo/live_camera.py` together until you can explain every step.
@@ -147,3 +151,5 @@ Record here any time final cells were rerun after prose was written, any change 
 - 2026-12-11: `pillow==13.0.0` added to `requirements.txt` for `tools/prepare_own_hands.py` (it was already installed as a matplotlib dependency). Rerun `setup.bat` on every computer.
 - 2026-12-11: Stage 3 notebook rerun in full on the computer with user folder `lovel` to produce `own_hands.pdf` (no `stage3_cnn.pt` there). Tables and figures differed slightly from the committed run (CNN test 0.845 vs 0.846, raw 0.659 vs 0.660, CNN time 115.9 s vs 86.37 s, shift cells up to 0.002). Student chose to restore the committed results; only `own_hands.pdf` and the two new bonus cells (without outputs) were kept. See TEXTBOOK C-8.
 - 2026-12-11: own-hand photos replaced by the student with closer shots (A, B, S, V, W); `own_hands.pdf` regenerated with the saved CNN from the rerun above: 1/5 correct (first set 0/5). See TEXTBOOK C-8.
+- 2026-12-12: `opencv-python==5.1.0.95` added to `requirements.txt` for the live demo. Rerun `setup.bat` on every computer.
+- 2026-12-13: `mediapipe==1.4.0` added to `requirements.txt` (hand detector of the demo). Rerun `setup.bat` on every computer. Separate `.venv_gpu` on the GTX 1660 computer for demo training only (torch 2.14.1+cu126, same other pins); the graded stages keep `.venv`.

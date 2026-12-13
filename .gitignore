@@ -1,5 +1,6 @@
 # Data (download from Kaggle, see README)
 data/raw/
+data/demo/
 docs/Dataset/*.csv
 docs/Dataset/*.zip
 docs/Dataset/sign_mnist_train/
@@ -11,6 +12,7 @@ models/
 # Python
 .venv/
 .venv_check/
+.venv_gpu/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
