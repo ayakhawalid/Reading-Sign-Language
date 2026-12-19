@@ -40,15 +40,25 @@ All random seeds are fixed (42). The validation split used by every stage is bui
 
 ## Live camera demo
 
-An extension, separate from the three stages. `demo/live_camera.py` reads a static letter from the webcam and shows the 28x28 image the network receives, its three most likely letters and its first-layer feature maps.
+An extension, separate from the three stages. `demo/live_camera.py` finds the hand in the webcam picture with MediaPipe, reads the static letter with a CNN, and shows the image the network receives, its three most likely letters and its first-layer feature maps. Press `m` to switch between the networks.
 
 ```powershell
-python demo/prepare_data.py --datasets C:\path\to\sign-language-datasets
-python demo/train_demo_cnn.py
+python demo/prepare_crops.py --datasets C:\path\to\sign-language-datasets
+python demo/train_large_cnn.py --pooling multi --width 48
+python demo/train_large_cnn.py --arch resnet18 --lr 5e-4 --input-size 112 --name demo_resnet18
 python demo/live_camera.py
 ```
 
-The demo uses the Stage 3 network design, trained from scratch with augmentation on Sign Language MNIST and public ASL datasets (Surrey fingerspelling, ASL Alphabet by debashishsau, ASL by kapillondhe) and saved as `models/demo_cnn.pt`. The Stage 3 network and its results are unchanged; `--model stage3` runs it in the demo for comparison. One hand should fill the square, in front of a plain background. J and Z need motion and are not recognised. The demo network is far from perfect: it reads 49% of the images of a signer it never saw in training (74% within its three most likely letters), 48% of our own 27 photos and 14% of a test set with cluttered backgrounds.
+Both networks were trained on 81,298 hand cut-outs from public ASL datasets (Surrey fingerspelling, ASL Alphabet by debashishsau, SigNN, and the sets by kapillondhe, ruslanbredun and ayuraj). "Ours" is trained from scratch: 8 convolutional layers, with 2x2, 3x3 and 5x5 max pooling side by side. ResNet-18 starts from weights pretrained on ImageNet. Accuracy on images outside the training data:
+
+| Images | Stage 3 design (28x28) | Ours (64x64) | ResNet-18 (112x112) |
+| --- | --- | --- | --- |
+| Surrey signer E (3,600, used to choose the epoch) | 49.2% | 95.0% | 93.2% |
+| grassknoted (2,400, used to choose the epoch) | not measured | 70.7% | 74.3% |
+| danrasband (720, test) | 14.4% | 86.0% | 87.6% |
+| Our own photos (27, test) | 48.1% | 81.5% | 85.2% |
+
+Images in which no hand is found count as wrong for the two larger networks; this happens for 15% of grassknoted. Most mistakes are between similar hand shapes (Q and P, V and K, M and N). J and Z need motion and are not recognised. The Stage 3 network and its results are unchanged; `--model stage3` runs it in the demo for comparison.
 
 ## Reports
 

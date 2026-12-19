@@ -1,8 +1,9 @@
 """Live demo: read a static ASL letter from the webcam with our CNNs.
 
-Three models can run:
-- large:  the larger CNN (64x64). MediaPipe finds the hand anywhere in the picture
+Four models can run:
+- large:  our larger CNN. MediaPipe finds the hand anywhere in the picture
           and the CNN reads the letter from the cut-out (`hand_crop.py`).
+- resnet: a pretrained ResNet-18 that we fine-tuned, on the same cut-out.
 - demo:   the Stage 3 network design trained on more varied data (28x28).
 - stage3: the Stage 3 CNN itself (28x28).
 For the last two, put your hand inside the fixed square. Those frames go through the
@@ -43,7 +44,8 @@ from signlang import cnn
 from signlang.data import LETTERS
 from tools.prepare_own_hands import to_28x28
 
-MODEL_FILES = {"large": ROOT / "models" / "demo_cnn_large.pt", "demo": ROOT / "models" / "demo_cnn.pt", "stage3": ROOT / "models" / "stage3_cnn.pt"}
+MODEL_FILES = {"large": ROOT / "models" / "demo_cnn_large.pt", "resnet": ROOT / "models" / "demo_resnet18.pt",
+               "demo": ROOT / "models" / "demo_cnn.pt", "stage3": ROOT / "models" / "stage3_cnn.pt"}
 SNAPSHOT_DIR = ROOT / "data" / "webcam_test"
 WINDOW = "Reading Sign Language"
 VIEW_H, PANEL_W = 600, 420
@@ -82,11 +84,11 @@ class SmallReader:
 
 
 class LargeReader:
-    """64x64 CNN on the hand that MediaPipe finds."""
+    """Larger CNN or ResNet-18 on the hand that MediaPipe finds."""
 
     def __init__(self, path):
         self.model = network.load(path)
-        self.cropper = HandCropper(confidence=0.5)
+        self.cropper = HandCropper(video=True)
 
     @torch.no_grad()
     def read(self, frame, fraction):
@@ -95,10 +97,10 @@ class LargeReader:
             return None
         cx, cy, side = found
         crop = torch.from_numpy(crop_square(frame, found, 96))[None, None].float() / 255
-        x = F.interpolate(crop, size=(network.INPUT_SIZE,) * 2, mode="area")
-        probs = (F.softmax(self.model(x), 1) + F.softmax(self.model(x.flip(3)), 1)) / 2
+        x = network.resize(crop, self.model.input_size)
+        probs = F.softmax(self.model(torch.cat([x, x.flip(3)])), 1).mean(0)  # image and mirror image
         box = (round(cx - side / 2), round(cy - side / 2), round(side))
-        return box, x[0, 0].numpy(), probs[0].numpy(), self.model.first_maps(x)[0, :16].numpy()
+        return box, x[0, 0].numpy(), probs.numpy(), self.model.first_maps(x)[0, :16].numpy()
 
 
 def text(img, s, pos, scale=0.5, color=WHITE, thick=1):
@@ -179,7 +181,7 @@ def main():
     name = args.model or (available[0] if available else "large")
     if name not in available:
         sys.exit(f"{MODEL_FILES[name]} not found; train it or copy it from the other computer")
-    readers = {n: (LargeReader if n == "large" else SmallReader)(MODEL_FILES[n]) for n in available}
+    readers = {n: (LargeReader if n in ("large", "resnet") else SmallReader)(MODEL_FILES[n]) for n in available}
     camera = cv2.VideoCapture(args.camera)
     if not camera.isOpened():
         sys.exit(f"could not open camera {args.camera}; try --camera 1 or close other camera apps")

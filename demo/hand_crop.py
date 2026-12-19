@@ -15,15 +15,18 @@ MARGIN = 1.35  # side of the square relative to the box around the 21 hand point
 
 
 class HandCropper:
-    def __init__(self, confidence=0.3):
+    """video=True follows the hand from frame to frame, which is faster on a webcam."""
+
+    def __init__(self, confidence=0.3, video=False):
         import mediapipe as mp
         from mediapipe.tasks.python import BaseOptions, vision
 
         if not DETECTOR_FILE.exists():
             raise FileNotFoundError(f"{DETECTOR_FILE} is missing; download it from {DETECTOR_URL}")
-        self.mp = mp
+        self.mp, self.video, self.frame = mp, video, 0
         self.detector = vision.HandLandmarker.create_from_options(vision.HandLandmarkerOptions(
             base_options=BaseOptions(model_asset_buffer=DETECTOR_FILE.read_bytes()), num_hands=1,
+            running_mode=vision.RunningMode.VIDEO if video else vision.RunningMode.IMAGE,
             min_hand_detection_confidence=confidence, min_hand_presence_confidence=confidence))
 
     def box(self, image_bgr):
@@ -33,14 +36,19 @@ class HandCropper:
         the detector expects some background.
         """
         h, w = image_bgr.shape[:2]
-        for border in (0, max(h, w) // 3):
+        for border in (0,) if self.video else (0, max(h, w) // 3):
             image = image_bgr if border == 0 else cv2.copyMakeBorder(
                 image_bgr, border, border, border, border, cv2.BORDER_REPLICATE)
             if max(image.shape[:2]) < 256:
                 scale = 256 / max(image.shape[:2])
                 image = cv2.resize(image, None, fx=scale, fy=scale, interpolation=cv2.INTER_LINEAR)
             rgb = np.ascontiguousarray(cv2.cvtColor(image, cv2.COLOR_BGR2RGB))
-            result = self.detector.detect(self.mp.Image(image_format=self.mp.ImageFormat.SRGB, data=rgb))
+            picture = self.mp.Image(image_format=self.mp.ImageFormat.SRGB, data=rgb)
+            if self.video:
+                self.frame += 33  # time stamps in milliseconds must increase
+                result = self.detector.detect_for_video(picture, self.frame)
+            else:
+                result = self.detector.detect(picture)
             if result.hand_landmarks:
                 points = np.array([(p.x, p.y) for p in result.hand_landmarks[0]])
                 points = points * [w + 2 * border, h + 2 * border] - border

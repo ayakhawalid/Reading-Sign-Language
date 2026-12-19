@@ -6,6 +6,7 @@ matplotlib==3.11.2
 seaborn==0.13.2
 joblib==1.6.0
 torch==2.15.0
+torchvision==0.29.2
 jupyter==1.1.1
 nbconvert==7.17.2
 ipykernel==7.4.0

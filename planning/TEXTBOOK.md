@@ -593,7 +593,17 @@ Future agents: read this part before Part B. Entries here override Part B.
 - Why: the Stage 3 architecture underfits the varied data (C-9); the student wants the demo to work as well as possible.
 - Effect on results: none on Stages 1-3.
 - Decided by: student (detector, larger CNN, no approval needed); agent (architecture, data mix)
-- Follow-up: add the training results here and to the README.
+- Results (2026-12-13, GTX 1660): see C-11.
+
+### C-11: Pooling comparison and pretrained ResNet-18 for the demo
+- Date: 2026-12-13
+- Phase: 5
+- Part B section affected: none; PRD D-13, D-17, D-18, AGENTS.md Section 5
+- Planned: one larger CNN with 2x2 pooling (C-10), no pretrained weights.
+- Done instead: added `--pooling multi` (2x2, 3x3 and 5x5 max pooling side by side in every block; final maps pooled over the whole image and its quarters) and a fine-tuned ImageNet ResNet-18 (grayscale, 112x112). Short runs, 12 epochs of 40,000 images, best mean validation accuracy: single width 32 75.7%; multi width 32 79.4%; multi width 48 80.8%; multi width 32 at 96x96 80.6%; ResNet-18 84.0%. The run single width 32 at 96x96 was stopped after 5 epochs and not repeated. Multi also has more parameters and a different last layer, so the gain is not from window size alone. Width 48 at 96x96 needs about 14 GB of graphics memory and was not trained. Final runs: 40 epochs of 80,000 images. Ours (multi, width 48, 64x64, best epoch 36): surrey_E 95.0%, grassknoted 70.7%, danrasband 86.0%, own photos 22/27. ResNet-18 (best epoch 14): 93.2%, 74.3%, 87.6%, 23/27. Surrey_E and grassknoted chose the epoch; danrasband and own photos were used once, at the end. The live program follows the hand from frame to frame (MediaPipe video mode) for speed. `torchvision` added. Training saves a checkpoint every epoch and waits while `data/demo/PAUSE` exists.
+- Why: the student asked for different pooling windows and for a comparison with a pretrained network.
+- Effect on results: none on Stages 1-3.
+- Decided by: student (pooling idea, ResNet, D-18); agent (details)
 
 ---
 
